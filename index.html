@@ -101,20 +101,20 @@ footer{text-align:center;color:#728271;font-size:10px;padding:22px 0 8px}
 <script>
 const $=id=>document.getElementById(id);
 const parts=[
-{id:'source',name:'Fuente de alimentación',type:'Fuente regulada 12 V',icon:'ϟ',options:['Fuente regulada 12 V','Batería 9 V','Fuente regulada 5 V'],voltage:12,current:1,desc:'Fuente DC que alimenta el circuito. La corriente indicada es la capacidad máxima continua.'},
-{id:'regulator',name:'Regulador DC-DC',type:'Buck 12→5 V · 1 A',icon:'▥',options:['Buck 12→5 V · 1 A','Buck ajustable · 1 A','Regulador lineal 12→5 V','Bypass 5 V directo'],voltage:5,current:1,desc:'Adapta la alimentación para el controlador y el sensor de humedad.'},
-{id:'controller',name:'Controlador',type:'NE555',icon:'▦',options:['NE555','Arduino Uno','ESP32 DevKit','Temporizador digital'],voltage:5,current:.02,desc:'Interpreta la señal del sensor y ordena encender o apagar el riego.'},
-{id:'sensor',name:'Sensor de humedad',type:'Sensor capacitivo',icon:'◉',options:['Sensor capacitivo','Sensor resistivo','Sensor de humedad con módulo'],voltage:5,current:.01,desc:'Mide la humedad del suelo y entrega una señal al controlador.'},
-{id:'relay',name:'Módulo de relé',type:'Relé 5 V · 1 canal',icon:'▤',options:['Relé 5 V · 1 canal','Relé 12 V · 1 canal','MOSFET de potencia'],voltage:5,current:.04,desc:'Conecta o desconecta la alimentación de la bomba según la orden del controlador.'},
-{id:'pump',name:'Bomba del aspersor',type:'Bomba DC 12 V',icon:'◈',options:['Bomba DC 12 V','Microbomba DC 6 V','Electroválvula 12 V'],voltage:12,current:.6,desc:'Impulsa el agua hacia el aspersor. El modelo exacto determina corriente y caudal.'}
+{id:'source',name:'Fuente de alimentación',type:'Fuente regulada 12 V',icon:'ϟ',options:['Fuente regulada 12 V','Batería 9 V','Fuente regulada 5 V'],voltage:12,current:1,desc:'Fuente DC de 12 V. La capacidad de corriente es un límite nominal, no una corriente que la fuente entregue obligatoriamente.'},
+{id:'regulator',name:'Regulador DC-DC',type:'LM2596 5 V · 3 A (equivalente ideal)',icon:'▥',options:['LM2596 5 V · 3 A (equivalente ideal)','LM2596 ajustable · 3 A (equivalente ideal)','Regulador lineal 12→5 V','Bypass 5 V directo'],voltage:5,current:3,desc:'Referencia TI LM2596: entrada 4,5–40 V y hasta 3 A. El solver usa un equivalente ideal con esos límites, no el macro-modelo transitorio del fabricante.'},
+{id:'controller',name:'Controlador',type:'NE555',icon:'▦',options:['NE555','Arduino Uno','ESP32 DevKit','Temporizador digital'],voltage:5,current:.02,desc:'Control de encendido según la señal de humedad. La salida lógica se representa mediante una fuente comportamental; no ejecuta firmware de Arduino/ESP32.'},
+{id:'sensor',name:'Sensor de humedad',type:'Sensor capacitivo',icon:'◉',options:['Sensor capacitivo','Sensor resistivo','Sensor de humedad con módulo'],voltage:5,current:.01,desc:'El estado seco/húmedo cambia la señal que recibe el controlador. La respuesta es un modelo funcional genérico, no una curva de un sensor específico.'},
+{id:'relay',name:'Módulo de relé',type:'Relé 5 V · 1 canal',icon:'▤',options:['Relé 5 V · 1 canal','Relé 12 V · 1 canal','MOSFET de potencia'],voltage:5,current:.04,desc:'Conmuta la alimentación de la bomba. La bobina se representa con resistencia e inductancia; el contacto se simula con un interruptor SPICE.'},
+{id:'pump',name:'Bomba del aspersor',type:'Bomba DC 12 V',icon:'◈',options:['Bomba DC 12 V','Microbomba DC 6 V','Electroválvula 12 V'],voltage:12,current:.6,desc:'Carga equivalente R-L calculada a partir de tensión y corriente nominales. Sin marca/modelo de bomba no se pueden verificar resistencia de bobina, arranque ni caudal real.'}
 ];
 const presets={
 source:{'Fuente regulada 12 V':{voltage:12,current:1},'Batería 9 V':{voltage:9,current:.5},'Fuente regulada 5 V':{voltage:5,current:1}},
-regulator:{'Buck 12→5 V · 1 A':{voltage:5,current:1},'Buck ajustable · 1 A':{voltage:5,current:1},'Regulador lineal 12→5 V':{voltage:5,current:.5},'Bypass 5 V directo':{voltage:5,current:1}},
+regulator:{'LM2596 5 V · 3 A (equivalente ideal)':{voltage:5,current:3},'LM2596 ajustable · 3 A (equivalente ideal)':{voltage:5,current:3},'Regulador lineal 12→5 V':{voltage:5,current:.5},'Bypass 5 V directo':{voltage:5,current:1}},
 controller:{'NE555':{voltage:5,current:.02},'Arduino Uno':{voltage:5,current:.05},'ESP32 DevKit':{voltage:3.3,current:.08},'Temporizador digital':{voltage:5,current:.025}},
 sensor:{'Sensor capacitivo':{voltage:5,current:.01},'Sensor resistivo':{voltage:5,current:.015},'Sensor de humedad con módulo':{voltage:5,current:.02}},
-relay:{'Relé 5 V · 1 canal':{voltage:5,current:.07},'Relé 12 V · 1 canal':{voltage:12,current:.04},'MOSFET de potencia':{voltage:5,current:.005}},
-pump:{'Bomba DC 12 V':{voltage:12,current:.6},'Microbomba DC 6 V':{voltage:6,current:.35},'Electroválvula 12 V':{voltage:12,current:.3}},
+relay:{'Relé 5 V · 1 canal':{voltage:5,current:.04},'Relé 12 V · 1 canal':{voltage:12,current:.04},'MOSFET de potencia':{voltage:5,current:.005}},
+pump:{'Bomba DC 12 V':{voltage:12,current:.6},'Microbomba DC 6 V':{voltage:6,current:.35},'Electroválvula 12 V':{voltage:12,current:.3}}
 };
 let baseline=null,lastCircuit=null;
 function applyPreset(p,model){p.type=model;const spec=presets[p.id]?.[model];if(spec){p.voltage=spec.voltage;p.current=spec.current;}}
@@ -214,16 +214,16 @@ function updateComparison(){
  if(!baseline)return;
  const base=baselineSolved,now=comparisonSolved;
  const fmt=(n,u)=>Number(n||0).toFixed(u==='A'?3:2)+' '+u;
- $('baseSummary').textContent=baseline.find(x=>x.id==='source').type+' · '+baseline.find(x=>x.id==='pump').type;
- $('newSummary').textContent=part('source').type+' · '+part('pump').type;
+ $('baseSummary').textContent='Conexión inicial · '+baseline.find(x=>x.id==='source').type;
+ $('newSummary').textContent='Conexión actual · '+part('source').type;
  if(!base||!now){
   $('baseConsumption').textContent='Calculando con ngspice...';$('newConsumption').textContent='Calculando con ngspice...';
   $('comparisonRows').innerHTML='<div class="compare-row"><span>Estado</span><span>—</span><span>—</span><span>Solver en ejecución</span></div>';
  }else{
   $('baseConsumption').textContent=fmt(base.totalCurrent,'A')+' · '+fmt(base.actualPower,'W');
   $('newConsumption').textContent=fmt(now.totalCurrent,'A')+' · '+fmt(now.actualPower,'W');
-  const rows=[['Tensión en carga',base.loadedSourceV,now.loadedSourceV,'V'],['Corriente de la fuente',base.totalCurrent,now.totalCurrent,'A'],['Potencia de entrada',base.actualPower,now.actualPower,'W'],['Energía en 1 hora',base.actualPower,now.actualPower,'Wh'],['Corriente de la bomba',base.pumpCurrent,now.pumpCurrent,'A'],['Bomba / relé',base.pumpOn&&base.relayClosed?1:0,now.pumpOn&&now.relayClosed?1:0,'estado']];
-  $('comparisonRows').innerHTML=rows.map(([label,a,b,u])=>{const diff=b-a,format=u==='estado'?(v=>v?'ACTIVO':'INACTIVO'):(v=>fmt(v,u));return '<div class="compare-row"><span>'+label+'</span><span>'+format(a)+'</span><span>'+format(b)+'</span><span class="'+(diff>0?'positive':diff<0?'negative':'')+'">'+(u==='estado'?(a===b?'Sin cambio':b?'Ahora activo':'Ahora inactivo'):(diff>=0?'+':'')+diff.toFixed(u==='A'?3:2)+' '+u)+'</span></div>'}).join('');
+  const baseDisconnected=Object.values(baselineWiring||{}).filter(v=>!v).length,nowDisconnected=disconnectedWireNames().length;const rows=[['Tensión en carga',base.loadedSourceV,now.loadedSourceV,'V'],['Corriente de la fuente',base.totalCurrent,now.totalCurrent,'A'],['Potencia de entrada',base.actualPower,now.actualPower,'W'],['Energía en 1 hora',base.actualPower,now.actualPower,'Wh'],['Corriente de la bomba',base.pumpCurrent,now.pumpCurrent,'A'],['Cables interrumpidos',baseDisconnected,nowDisconnected,'cables'],['Bomba / relé',base.pumpOn&&base.relayClosed?1:0,now.pumpOn&&now.relayClosed?1:0,'estado']];
+  $('comparisonRows').innerHTML=rows.map(([label,a,b,u])=>{const diff=b-a,format=u==='estado'?(v=>v?'ACTIVO':'INACTIVO'):u==='cables'?(v=>String(v)+' cables'):(v=>fmt(v,u));return '<div class="compare-row"><span>'+label+'</span><span>'+format(a)+'</span><span>'+format(b)+'</span><span class="'+(diff>0?'positive':diff<0?'negative':'')+'">'+(u==='estado'?(a===b?'Sin cambio':b?'Ahora activo':'Ahora inactivo'):u==='cables'?(diff===0?'Sin cambio':(diff>0?'+':'')+diff+' cables'):(diff>=0?'+':'')+diff.toFixed(u==='A'?3:2)+' '+u)+'</span></div>'}).join('');
  }
  const changed=parts.some((p,i)=>p.type!==baseline[i].type||p.voltage!==baseline[i].voltage||p.current!==baseline[i].current)||wireIds.some(id=>wireConnected[id]!==((baselineWiring||{})[id]!==false));
  $('compareBadge').textContent=changed?'CONFIGURACIÓN MODIFICADA':'CONFIGURACIÓN ORIGINAL';$('compareBadge').classList.toggle('changed',changed);
@@ -308,7 +308,7 @@ function renderComponents(){
 }
 function renderProperties(){
  const p=part(selected);if(!p)return;
- $('propertyForm').innerHTML='<div class="selected-name">'+p.name+'</div><div class="selected-type">'+p.type+'</div><label>Modelo / reemplazo</label><select id="typeInput">'+p.options.map(o=>'<option '+(o===p.type?'selected':'')+'>'+o+'</option>').join('')+'</select><label>Tensión nominal (V)</label><input id="voltageInput" type="number" min="0" max="48" step=".1" value="'+p.voltage+'"><label>Corriente nominal (A)</label><input id="currentInput" type="number" min="0" max="10" step=".01" value="'+p.current+'"><div class="hint">'+p.desc+'<br><br>Los parámetros modifican las lecturas y etiquetas del esquema. Valores demostrativos: verifica las hojas de datos antes de construir un circuito real.</div>';
+ $('propertyForm').innerHTML='<div class="selected-name">'+p.name+'</div><div class="selected-type">'+p.type+'</div><label>Modelo / reemplazo</label><select id="typeInput">'+p.options.map(o=>'<option '+(o===p.type?'selected':'')+'>'+o+'</option>').join('')+'</select><label>Tensión nominal (V)</label><input id="voltageInput" type="number" min="0" max="48" step=".1" value="'+p.voltage+'"><label>Corriente nominal (A)</label><input id="currentInput" type="number" min="0" max="10" step=".01" value="'+p.current+'"><div class="hint">'+p.desc+'<br><br>Los parámetros se resuelven con ngspice. Los valores iniciales del controlador, sensor, relé y bomba son referencias genéricas; reemplázalos por los de la ficha técnica del modelo exacto. El regulador usa un equivalente ideal, no el macro-modelo TI.</div>';
  $('typeInput').addEventListener('change',e=>{applyPreset(p,e.target.value);renderComponents();renderProperties();scheduleCircuitSimulation();updateReadings();updateComparison()});
  $('voltageInput').addEventListener('input',e=>{p.voltage=Math.max(0,Number(e.target.value)||0);scheduleCircuitSimulation();updateReadings();updateComparison()});
  $('currentInput').addEventListener('input',e=>{p.current=Math.max(0,Number(e.target.value)||0);scheduleCircuitSimulation();updateReadings();updateComparison()});
@@ -321,6 +321,7 @@ $('backBtn').addEventListener('click',()=>showEditor(false));
 document.querySelectorAll('.diagram .node').forEach(n=>n.addEventListener('click',()=>selectComponent(n.dataset.node)));
 wireIds.forEach(id=>{const el=$(id);if(!el)return;el.addEventListener('click',e=>{e.stopPropagation();wireConnected[id]=!wireConnected[id];el.classList.toggle('disconnected',!wireConnected[id]);scheduleCircuitSimulation();updateReadings();updateComparison();});});
 for(let i=0;i<34;i++)flowers.push({x:55+rand(i+120)*1090,y:55+rand(i+560)*610,phase:rand(i+900)*7,type:i%3,sway:0});
-setRunning(false);scheduleCircuitSimulation();updateReadings();raf=requestAnimationFrame(frame);
+if(!baseline){baseline=snapshotParts();baselineWiring=Object.fromEntries(wireIds.map(id=>[id,wireConnected[id]]));}
+setRunning(false);updateReadings();raf=requestAnimationFrame(frame);
 </script>
 </body></html>
