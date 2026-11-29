@@ -102,7 +102,8 @@ const parts=[
 {id:'pump',name:'Bomba de agua',type:'Bomba DC 12 V',icon:'◈',options:['Bomba DC 12 V','Microbomba DC 6 V','Electroválvula 12 V'],voltage:12,current:.6,desc:'Impulsa el agua desde el depósito hacia el aspersor.'},
 {id:'led',name:'Indicador de estado',type:'LED verde + resistencia',icon:'●',options:['LED verde + resistencia','LED rojo + resistencia','LED azul + resistencia'],voltage:2,current:.015,desc:'Señaliza visualmente cuándo el circuito está energizado.'}
 ];
-let running=false,selected='source',angle=0,rotorDir=1,particles=[],moisture=62,health=1,flowers=[],lastTime=0,raf=0,drySeconds=0,energyWh=0,waterLitres=0,elapsed=0;\nconst reference={source:12,controller:5,relay:5,pump:12,pumpCurrent:.6};
+let running=false,selected='source',angle=0,rotorDir=1,particles=[],moisture=62,health=1,flowers=[],lastTime=0,raf=0,drySeconds=0,energyWh=0,waterLitres=0,elapsed=0;
+const reference={source:12,controller:5,relay:5,pump:12,pumpCurrent:.6};
 const canvas=$('scene'),ctx=canvas.getContext('2d');
 const rand=(n)=>{let x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)};
 function part(id){return parts.find(p=>p.id===id)}
