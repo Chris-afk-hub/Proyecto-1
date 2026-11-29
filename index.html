@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#18231b">
+<title>RiegoLab — Sistema de aspersión</title>
+<style>
+:root{--bg:#111914;--panel:#202b23;--panel2:#29372c;--line:#435344;--cream:#e8e1c9;--muted:#a8b29f;--green:#91bd62;--lime:#c1df79;--orange:#d89b57;--red:#c96d5b;--blue:#74b8d4}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--cream);font:14px/1.45 ui-monospace,SFMono-Regular,Consolas,monospace}
+header{height:auto;min-height:68px;padding:12px 18px;background:#1b261e;border-bottom:2px solid #3c4b3c;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:38px;height:38px;background:#526c42;border:2px solid #91ad69;display:grid;place-items:center;font-size:22px;box-shadow:3px 3px 0 #0b100c}.brand h1{font-size:17px;letter-spacing:1px;margin:0}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:2px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}button,select,input{font:inherit}button{cursor:pointer;border:1px solid #64745d;background:#354533;color:var(--cream);padding:10px 17px;font-weight:bold;letter-spacing:.5px;box-shadow:3px 3px 0 #0b100c;transition:.12s}button:hover{filter:brightness(1.18);transform:translateY(-1px)}button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #0b100c}button.primary{background:#567b3e;border-color:#9abe6a}button.stop{background:#633d36;border-color:#a96c5c}button.active{outline:2px solid var(--lime);outline-offset:2px}
+main{max-width:1500px;margin:auto;padding:16px}.topline{display:flex;justify-content:space-between;align-items:center;margin:0 0 12px;gap:10px;flex-wrap:wrap}.eyebrow{color:var(--green);font-size:11px;letter-spacing:2px}.status{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:11px}.lamp{width:9px;height:9px;border-radius:50%;background:#6d7569;box-shadow:0 0 0 3px #6d756922}.lamp.on{background:#a9e36d;box-shadow:0 0 10px #a9e36d}
+.stage{position:relative;border:2px solid #53624d;background:#243326;box-shadow:6px 6px 0 #090e0a;overflow:hidden;min-height:360px}.scene{display:block;width:100%;height:min(67vh,650px);min-height:360px;image-rendering:pixelated}
+.hud{position:absolute;left:14px;top:14px;padding:8px 11px;background:#101911d9;border:1px solid #65745a;color:#d8e2c6;font-size:11px}.hud b{color:var(--lime)}.legend{position:absolute;right:14px;top:14px;background:#101911d9;border:1px solid #65745a;padding:8px 10px;color:#c0cbb5;font-size:10px}.legend span{display:inline-block;width:8px;height:8px;margin-right:5px;background:#75c9e5}
+.lower{display:grid;grid-template-columns:1.3fr 1fr;gap:12px;margin-top:14px}.panel{background:var(--panel);border:1px solid var(--line);padding:13px;box-shadow:3px 3px 0 #0a100b}.panel h2{margin:0 0 10px;font-size:12px;letter-spacing:1.5px;color:#c6d6b6}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.metric{background:#172119;border:1px solid #394a39;padding:9px}.metric small{display:block;color:var(--muted);font-size:10px}.metric strong{font-size:17px;color:var(--lime)}.circuit-mini{display:flex;align-items:center;justify-content:space-around;gap:8px;min-height:58px;color:#aab9a2;font-size:10px}.node{border:1px solid #53634e;background:#18231b;padding:8px 10px;text-align:center}.wire{height:2px;background:#63745b;flex:1;position:relative}.wire.live{background:#a9e36d;box-shadow:0 0 8px #a9e36d}.note{color:var(--muted);font-size:10px;margin-top:9px}
+.editor{display:none}.editor.show{display:block}.simulation.hide{display:none}.editor-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}.editor-head h2{margin:0;font-size:15px}.editor-grid{display:grid;grid-template-columns:260px minmax(0,1fr) 290px;gap:12px}.component-list{display:flex;flex-direction:column;gap:7px}.component{width:100%;text-align:left;display:flex;align-items:center;gap:10px;background:#1a251d;padding:10px}.component.selected{border-color:var(--lime);background:#354631}.component .ico{font-size:21px;width:28px;text-align:center}.component small{display:block;color:var(--muted);font-size:10px;font-weight:normal}.schematic{background:#101a14;border:1px solid #52634d;min-height:410px;padding:8px;position:relative;overflow:hidden}.schematic svg{width:100%;height:100%;min-height:390px;display:block}.schematic .wirepath{fill:none;stroke:#75866d;stroke-width:4;stroke-linecap:square}.schematic .wirepath.glow{stroke:#b4ef71;filter:drop-shadow(0 0 5px #a7e66c);stroke-width:5}.schematic .part{fill:#26382a;stroke:#a1b18e;stroke-width:2}.schematic .parttxt{fill:#e4e9d6;font:13px monospace}.schematic .subtxt{fill:#9eae91;font:10px monospace}.properties label{display:block;color:#b7c3ac;font-size:11px;margin:12px 0 5px}.properties input,.properties select{width:100%;padding:9px;background:#111a14;color:var(--cream);border:1px solid #596b53;outline:none}.properties input:focus,.properties select:focus{border-color:var(--lime)}.properties .hint{font-size:10px;color:var(--muted);margin-top:12px}.value-row{display:flex;justify-content:space-between;color:var(--muted);font-size:10px;margin-top:4px}.tag{display:inline-block;padding:3px 6px;background:#354631;color:#cde4a8;font-size:10px;margin-top:6px}
+footer{text-align:center;color:#76836f;font-size:10px;padding:18px 0 8px}
+@media(max-width:900px){.editor-grid{grid-template-columns:1fr 1fr}.properties{grid-column:1/-1}.lower{grid-template-columns:1fr}.component-list{display:grid;grid-template-columns:1fr 1fr}}
+@media(max-width:560px){header{align-items:flex-start}.brand h1{font-size:14px}.actions{width:100%}.actions button{flex:1;padding:9px 8px;font-size:12px}main{padding:10px}.scene{height:56vh;min-height:330px}.hud{font-size:9px;left:8px;top:8px}.legend{right:8px;top:8px;font-size:9px}.editor-grid{grid-template-columns:1fr}.component-list{grid-template-columns:1fr 1fr}.schematic{min-height:330px}.schematic svg{min-height:320px}.properties{grid-column:auto}.metrics{gap:5px}.metric{padding:7px}.metric strong{font-size:14px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand"><div class="logo">✣</div><div><h1>RIEGOLAB / ELECTRÓNICA</h1><small>LABORATORIO DE SISTEMAS AUTOMÁTICOS</small></div></div>
+ <nav class="actions" aria-label="Controles de simulación">
+  <button class="primary" id="startBtn">▶ Empezar</button><button class="stop" id="stopBtn">■ Detener</button><button id="editBtn">⌘ Editar</button>
+ </nav>
+</header>
+<main>
+ <section class="simulation" id="simulation">
+  <div class="topline"><div><div class="eyebrow">PROYECTO 01 / RIEGO AUTOMÁTICO</div><div style="font-size:11px;color:#aab6a2">Vista de campo · Simulación interactiva</div></div><div class="status"><i class="lamp" id="statusLamp"></i><span id="statusText">SISTEMA EN ESPERA</span></div></div>
+  <div class="stage">
+   <canvas class="scene" id="scene" width="960" height="540" aria-label="Vista animada de un aspersor sobre césped"></canvas>
+   <div class="hud">BOMBA: <b id="pumpState">APAGADA</b><br>HUMEDAD: <b id="moisture">62%</b></div>
+   <div class="legend"><span></span> Agua activa &nbsp; ✿ Vegetación</div>
+  </div>
+  <div class="lower">
+   <div class="panel"><h2>LECTURAS DEL SISTEMA</h2><div class="metrics">
+    <div class="metric"><small>ALIMENTACIÓN</small><strong id="voltageRead">12.0 V</strong></div>
+    <div class="metric"><small>CONSUMO</small><strong id="currentRead">0.0 A</strong></div>
+    <div class="metric"><small>ALCANCE</small><strong id="radiusRead">4.0 m</strong></div>
+   </div><div class="note">Valores configurables desde el modo Editar. Modelo educativo, no conectado a hardware real.</div></div>
+   <div class="panel"><h2>CIRCUITO DE CONTROL · 12 V DC</h2><div class="circuit-mini"><div class="node">FUENTE<br>12 V</div><div class="wire" id="wireA"></div><div class="node">CONTROL<br>NE555</div><div class="wire" id="wireB"></div><div class="node">BOMBA<br>DC</div></div><div class="note" id="circuitStatus">Circuito sin energía · Presiona Empezar para activar los indicadores.</div></div>
+  </div>
+ </section>
+ <section class="editor" id="editor">
+  <div class="editor-head"><div><div class="eyebrow">MODO DISEÑO / ESQUEMÁTICO</div><h2>EDITOR DE CIRCUITO Y COMPONENTES</h2></div><button id="backBtn">← Volver al campo</button></div>
+  <div class="editor-grid">
+   <div class="panel"><h2>COMPONENTES DEL PROYECTO</h2><div class="component-list" id="componentList"></div><div class="note">Selecciona un componente para editar sus parámetros o reemplazarlo.</div></div>
+   <div class="panel"><h2>ESQUEMA ELÉCTRICO · ESTILO CAD</h2><div class="schematic"><svg viewBox="0 0 720 420" role="img" aria-label="Diagrama eléctrico del sistema de riego">
+    <defs><pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#344638"/></pattern></defs><rect width="720" height="420" fill="url(#dots)"/>
+    <path id="wire1" class="wirepath" d="M90 205 H190 V110 H285"/><path id="wire2" class="wirepath" d="M390 110 H510 V205 H610"/><path id="wire3" class="wirepath" d="M610 205 V320 H90 V205"/>
+    <rect class="part" x="35" y="165" width="110" height="80" rx="4"/><text class="parttxt" x="90" y="195" text-anchor="middle">FUENTE DC</text><text class="subtxt" x="90" y="218" text-anchor="middle" id="svgVoltage">12 V</text>
+    <rect class="part" x="285" y="65" width="105" height="90" rx="4"/><text class="parttxt" x="337" y="102" text-anchor="middle" id="svgController">NE555</text><text class="subtxt" x="337" y="125" text-anchor="middle">CONTROL</text>
+    <rect class="part" x="510" y="165" width="110" height="80" rx="4"/><text class="parttxt" x="565" y="195" text-anchor="middle" id="svgPump">BOMBA DC</text><text class="subtxt" x="565" y="218" text-anchor="middle">ACTUADOR</text>
+    <circle cx="190" cy="205" r="5" fill="#b4c69e"/><circle cx="510" cy="205" r="5" fill="#b4c69e"/><text class="subtxt" x="350" y="365" text-anchor="middle">RETORNO / GND</text><text class="subtxt" x="350" y="395" text-anchor="middle">RIEGOLAB · ESQUEMA DIDÁCTICO</text>
+    <g id="powerLed"><circle cx="565" cy="145" r="8" fill="#465345" stroke="#aab89e" stroke-width="2"/><text class="subtxt" x="585" y="149">LED</text></g>
+   </svg></div></div>
+   <div class="panel properties"><h2>PROPIEDADES</h2><div id="propertyForm"><div class="note">Selecciona un componente de la lista.</div></div></div>
+  </div>
+ </section>
+ <footer>RIEGOLAB · SIMULADOR EDUCATIVO DE ELECTRÓNICA · VERSIÓN 1.0</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const parts=[
+ {id:'source',name:'Fuente de alimentación',short:'Fuente DC',icon:'🔋',type:'12V regulada',types:['12V regulada','9V batería','5V USB'],voltage:12,current:.5,description:'Entrega energía al circuito.'},
+ {id:'controller',name:'Controlador',short:'NE555',icon:'▣',type:'NE555',types:['NE555','Arduino Uno','Temporizador simple'],voltage:5,current:.02,description:'Controla los ciclos de activación.'},
+ {id:'sensor',name:'Sensor de humedad',short:'Humedad',icon:'◉',type:'Sensor capacitivo',types:['Sensor capacitivo','Sensor resistivo','Temporizador manual'],voltage:5,current:.01,description:'Mide la humedad del suelo.'},
+ {id:'relay',name:'Módulo de relé',short:'Relé',icon:'▤',type:'Relé 5V',types:['Relé 5V','MOSFET canal N','Transistor NPN'],voltage:5,current:.03,description:'Conmuta la alimentación de la bomba.'},
+ {id:'pump',name:'Bomba / aspersor',short:'Bomba DC',icon:'✣',type:'Bomba DC 12V',types:['Bomba DC 12V','Microbomba 6V','Electroválvula 12V'],voltage:12,current:.45,description:'Impulsa el agua hacia el aspersor.'},
+ {id:'led',name:'Indicador luminoso',short:'LED',icon:'●',type:'LED verde',types:['LED verde','LED rojo','Sin indicador'],voltage:2,current:.02,description:'Indica que el circuito está energizado.'}
+];
+let running=false,view='field',selected='source',angle=0,particles=[],last=0,moisture=62,health=1,flowers=[];
+const canvas=$('scene'),ctx=canvas.getContext('2d');
+function value(id,key){return parts.find(p=>p.id===id)[key]}
+function updateReadings(){
+ $('voltageRead').textContent=Number(value('source','voltage')).toFixed(1)+' V';
+ $('currentRead').textContent=(running?Number(value('pump','current'))+Number(value('controller','current'))+Number(value('relay','current')):0).toFixed(2)+' A';
+ $('radiusRead').textContent=(Number(value('pump','voltage'))/3).toFixed(1)+' m';
+ $('svgVoltage').textContent=value('source','voltage')+' V';
+ $('svgController').textContent=value('controller','type').split(' ')[0];
+ $('svgPump').textContent=value('pump','type').replace(' 12V','').replace(' 6V','').slice(0,14);
+}
+function setRunning(on){
+ running=on;
+ $('statusLamp').classList.toggle('on',on);$('statusText').textContent=on?'SISTEMA FUNCIONANDO':'SISTEMA DETENIDO';
+ $('pumpState').textContent=on?'ACTIVADA':'APAGADA';
+ $('circuitStatus').textContent=on?'Circuito energizado · Flujo eléctrico activo en los conductores.':'Circuito sin energía · Presiona Empezar para activar los indicadores.';
+ ['wireA','wireB','wire1','wire2','wire3'].forEach(id=>$(id).classList.toggle(id.startsWith('wire')&&id.length===5?'glow':'live',on));
+ document.querySelectorAll('.wirepath').forEach(el=>el.classList.toggle('glow',on));
+ $('powerLed').querySelector('circle').setAttribute('fill',on?'#b4ef71':'#465345');
+ updateReadings();
+}
+function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}
+function draw(){
+ const w=canvas.width,h=canvas.height;
+ rect(0,0,w,h,'#263c2a');
+ for(let y=0;y<h;y+=24)for(let x=0;x<w;x+=24){let n=(Math.sin(x*12.3+y*4.7)*999)%1;rect(x,y,24,24,n>.15?'#2d472f':n<-.3?'#263e2b':'#304a31');}
+ // patches and grass blades
+ for(let i=0;i<450;i++){let x=(i*83)%w,y=(i*137)%h;rect(x,y,2,5,i%3?'#496b3e':'#668348');}
+ // soil path
+ ctx.fillStyle='#594b34';ctx.fillRect(0,430,w,110);for(let i=0;i<150;i++){rect((i*67)%w,435+(i*19)%100,3,2,'#776044')}
+ // flower patches, health controls their appearance
+ flowers.forEach((f,i)=>{let alpha=Math.max(.15,health);ctx.globalAlpha=alpha;rect(f.x-2,f.y,4,13,'#6b914c');rect(f.x-7,f.y+7,7,3,'#7da653');rect(f.x+1,f.y+5,7,3,'#7da653');ctx.fillStyle=health>.5?(i%2?'#e8c96d':'#e4a7b7'):'#796f54';for(let k=0;k<5;k++){ctx.beginPath();ctx.arc(f.x+Math.cos(k*1.256)*5,f.y-4+Math.sin(k*1.256)*5,3,0,Math.PI*2);ctx.fill()}ctx.fillStyle='#e6d88a';ctx.fillRect(f.x-2,f.y-6,4,4);ctx.globalAlpha=1;});
+ // sprinkler base
+ const cx=480,cy=330;
+ rect(cx-24,cy+32,48,10,'#202923');rect(cx-18,cy+17,36,18,'#64705d');rect(cx-8,cy-15,16,35,'#9aa28b');rect(cx-5,cy-37,10,26,'#b7c0a5');
+ ctx.save();ctx.translate(cx,cy-36);ctx.rotate(angle);rect(-7,-5,14,10,'#b4bea0');rect(-52,-3,45,6,'#9ba98a');rect(7,-3,45,6,'#9ba98a');rect(-55,-5,8,10,'#65765b');rect(47,-5,8,10,'#65765b');ctx.restore();
+ // water particles
+ if(running&&Math.random()<.9){for(let side of [-1,1]){let a=angle+(side===1?0:Math.PI);let spread=(Math.random()-.5)*.9;let r=90+Math.random()*90;particles.push({x:cx+Math.cos(a+spread)*r*.15,y:cy-36+Math.sin(a+spread)*r*.15,vx:Math.cos(a+spread)*(.8+Math.random()*1.7),vy:Math.sin(a+spread)*(.8+Math.random()*1.7)+.8,life:30+Math.random()*25});}}
+ particles=particles.filter(p=>p.life>0);particles.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.life--;ctx.globalAlpha=Math.min(1,p.life/20);rect(p.x,p.y,3,4,'#83cbe3');ctx.globalAlpha=1;});
+ // highlights and pixel shadows
+ rect(cx-32,cy+43,64,3,'#17231a');rect(80,70,150,4,'#6a824d');rect(730,390,110,4,'#6a824d');
+ if(running){angle+=.035;moisture=Math.min(99,moisture+.018);health=Math.min(1,health+.0018);if(flowers.length<18&&Math.random()<.012)flowers.push({x:50+Math.random()*860,y:100+Math.random()*310});}
+ else{moisture=Math.max(8,moisture-.004);health=Math.max(.12,health-.00022);}
+ $('moisture').textContent=Math.round(moisture)+'%';
+ requestAnimationFrame(draw);
+}
+function renderComponents(){
+ $('componentList').innerHTML=parts.map(p=>'<button class="component '+(p.id===selected?'selected':'')+'" data-id="'+p.id+'"><span class="ico">'+p.icon+'</span><span>'+p.name+'<small>'+p.type+'</small></span></button>').join('');
+ document.querySelectorAll('.component').forEach(b=>b.addEventListener('click',()=>{selected=b.dataset.id;renderComponents();renderProperties()}));
+}
+function renderProperties(){
+ const p=parts.find(x=>x.id===selected);if(!p)return;
+ $('propertyForm').innerHTML='<div style="font-size:13px;color:#e3e9d8">'+p.name+'</div><span class="tag">'+p.id.toUpperCase()+'</span><div class="note">'+p.description+'</div><label>Reemplazar componente</label><select id="typeInput">'+p.types.map(t=>'<option '+(t===p.type?'selected':'')+'>'+t+'</option>').join('')+'</select><label>Tensión nominal (V)</label><input id="voltageInput" type="number" min="0" max="48" step=".1" value="'+p.voltage+'"><label>Corriente (A)</label><input id="currentInput" type="number" min="0" max="10" step=".01" value="'+p.current+'"><div class="hint">Los cambios se aplican al instante a las lecturas y al esquema. Son valores de simulación.</div>';
+ $('typeInput').addEventListener('change',e=>{p.type=e.target.value;renderComponents();updateReadings()});
+ $('voltageInput').addEventListener('input',e=>{p.voltage=Math.max(0,Number(e.target.value)||0);updateReadings()});
+ $('currentInput').addEventListener('input',e=>{p.current=Math.max(0,Number(e.target.value)||0);updateReadings()});
+}
+function showEditor(on){view=on?'editor':'field';$('editor').classList.toggle('show',on);$('simulation').classList.toggle('hide',on);$('editBtn').classList.toggle('active',on);if(on){renderComponents();renderProperties();}}
+$('startBtn').addEventListener('click',()=>{showEditor(false);setRunning(true);});
+$('stopBtn').addEventListener('click',()=>setRunning(false));
+$('editBtn').addEventListener('click',()=>showEditor(true));
+$('backBtn').addEventListener('click',()=>showEditor(false));
+for(let i=0;i<12;i++)flowers.push({x:65+i*73+(i%2)*12,y:150+(i*53)%230});
+setRunning(false);draw();
+</script>
+</body></html>
