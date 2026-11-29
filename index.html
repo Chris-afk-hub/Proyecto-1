@@ -155,6 +155,7 @@ async function runCircuitSimulation(){
  }
  updateReadings();
  if(running&&(!currentSolved.wiringOk||/^FALLO|^PROTECCIÓN|^ERROR/.test(currentSolved.issue)))triggerFailureEffects();
+ else{failureTimer=0;fallingParts=[];}
  return currentSolved;
 }
 function scheduleCircuitSimulation(){
@@ -229,13 +230,13 @@ function updateComparison(){
  $('comparisonNote').textContent=now?(now.modelNote||'Resultados obtenidos mediante ngspice-WASM. La energía de una hora se calcula a partir de la potencia resuelta.'):'La comparación se actualizará al terminar la simulación SPICE.';
 }
 async function setRunning(on){
- running=on;if(on){drySeconds=0;$('dryTimer').textContent='0.0 s';}
+ running=on;if(on){drySeconds=0;$('dryTimer').textContent='0.0 s';failureTimer=0;fallingParts=[];}
  $('statusLamp').classList.toggle('on',on);$('statusText').textContent=on?'SISTEMA SOLICITADO':'SISTEMA DETENIDO';
  $('cycle').textContent=on?'Control activo':'En pausa';
  updateReadings();
  await runCircuitSimulation();
  if(on&&(!currentSolved.wiringOk||/^FALLO|^PROTECCIÓN|^ERROR/.test(currentSolved.issue)))triggerFailureEffects();
- else if(currentSolved.pumpOn){failureTimer=0;fallingParts=[];}
+ else{failureTimer=0;fallingParts=[];}
 }
 function drawGrass(){
  const w=1200,h=720;
