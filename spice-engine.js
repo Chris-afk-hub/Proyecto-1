@@ -263,7 +263,10 @@ async function simulateCircuitInternal(config, options = {}) {
   const controllerOutput = String(controller.type || "").includes("ESP32") ? 3.3 : 5;
   const relayReady = isMosfet ? controllerOutput >= 2.5 : controllerOutput >= cleanNumber(relay.voltage, 5) * 0.7;
   const relayClosed = controlV >= 2.5 && relayReady;
-  const pumpOn = !!options.running && !!options.soilDry && ctrlReady && sensorReady && relayClosed && pumpTerminalV > 0.5 && pumpCurrent > 0.001 && totalCurrent <= sourceCapacity;
+  const pumpRatedVoltage = cleanNumber(pump.voltage, 12);
+  const pumpVoltageRatio = pumpTerminalV / pumpRatedVoltage;
+  const pumpVoltageOK = pumpVoltageRatio >= 0.65 && pumpVoltageRatio <= 1.1;
+  const pumpOn = !!options.running && !!options.soilDry && ctrlReady && sensorReady && relayClosed && pumpVoltageOK && pumpCurrent > 0.001 && totalCurrent <= sourceCapacity;
   const overload = Math.max(0, totalCurrent - sourceCapacity);
   let issue = "Simulación SPICE completada. Sistema en reposo.";
   if (options.running && !regulatorReady) issue = "FALLO: la etapa reguladora no entrega la tensión requerida.";
@@ -271,13 +274,14 @@ async function simulateCircuitInternal(config, options = {}) {
   else if (options.running && !sensorReady) issue = "FALLO: el sensor no recibe alimentación suficiente.";
   else if (options.running && !relayReady) issue = "FALLO: la salida de control no acciona el elemento de conmutación.";
   else if (options.running && overload > 0) issue = "PROTECCIÓN: la corriente calculada supera la capacidad nominal de la fuente.";
+  else if (options.running && soilDry && relayClosed && !pumpVoltageOK) issue = "FALLO: la tensión en bornes de la bomba está fuera del rango de funcionamiento modelado.";
   else if (pumpOn) issue = "Circuito operativo: el solver SPICE confirma tensión y corriente en la carga del aspersor.";
   else if (options.running && !soilDry) issue = "Sensor: humedad suficiente; el aspersor permanece apagado.";
   else if (options.running) issue = "El circuito está alimentado, pero la bomba no recibe corriente.";
   return {
     engine: ENGINE_VERSION, valid: true, points: result.points, pumpOn,
     relayClosed, loadedSourceV, railV, controlV,
-    totalCurrent, pumpCurrent, coilCurrent, regulatorOutputCurrent, sourceVoltage, actualPower: sourceVoltage * totalCurrent,
+    totalCurrent, pumpCurrent, coilCurrent, regulatorOutputCurrent, sourceVoltage, pumpVoltageRatio, pumpVoltageOK, actualPower: sourceVoltage * totalCurrent,
     pumpTerminalV, sourceCapacity, regulatorReady, ctrlReady, sensorReady,
     relayReady, wiringOk: true, controlPowered: ctrlReady && sensorReady,
     overload, issue, modelNote: "Solver ngspice real. El regulador se representa como fuente ideal regulada con límites de entrada/corriente; la bomba es una carga R-L equivalente calculada desde sus datos nominales. No sustituye el modelo de fabricante ni simula la mecánica/hidráulica."
