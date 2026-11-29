@@ -63,7 +63,7 @@ footer{text-align:center;color:#728271;font-size:10px;padding:22px 0 8px}
    <div class="flow-node"><b>FUENTE</b><small id="flowSourceVoltage">12 V DC</small></div><div class="flow-wire" id="flow1"></div><div class="flow-node"><b>CONTROLADOR</b><small id="miniController">NE555</small></div><div class="flow-wire" id="flow2"></div><div class="flow-node"><b>RELÉ</b><small>Salida</small></div><div class="flow-wire" id="flow3"></div><div class="flow-node"><b>BOMBA</b><small>Motor DC</small></div>
   </div><div class="microcopy" id="circuitStatus">Circuito en reposo. Inicia la simulación para energizarlo.</div></div>
  </div>
- <div class="panel comparison-panel" id="comparisonPanel"><div class="comparison-head"><div><div class="panel-title">ANÁLISIS DEL CAMBIO DE COMPONENTES</div><div class="comparison-sub">Comparación del circuito original con la configuración actual</div></div><span class="compare-badge" id="compareBadge">SIN CAMBIOS</span></div><div class="compare-grid"><div class="compare-card"><small>CONFIGURACIÓN ORIGINAL</small><b id="baseSummary">12 V · bomba 12 V</b><span id="baseConsumption">0.68 A · 8.16 W</span></div><div class="compare-arrow">→</div><div class="compare-card current"><small>CONFIGURACIÓN ACTUAL</small><b id="newSummary">12 V · bomba 12 V</b><span id="newConsumption">0.68 A · 8.16 W</span></div></div><div class="compare-table"><div class="compare-row header"><span>PARÁMETRO</span><span>ORIGINAL</span><span>ACTUAL</span><span>DIFERENCIA</span></div><div id="comparisonRows"></div></div><div class="comparison-note" id="comparisonNote">Los valores representan el consumo calculado en régimen de funcionamiento durante una hora.</div></div>
+ <div class="panel comparison-panel" id="comparisonPanel"><div class="comparison-head"><div><div class="panel-title">CONSUMO DEL ASPERSOR · COMPARACIÓN SPICE</div><div class="comparison-sub">Resultados del circuito original frente a los cambios aplicados</div></div><span class="compare-badge" id="compareBadge">SIN CAMBIOS</span></div><div class="compare-grid"><div class="compare-card"><small>CONFIGURACIÓN ORIGINAL</small><b id="baseSummary">12 V · bomba 12 V</b><span id="baseConsumption">0.68 A · 8.16 W</span></div><div class="compare-arrow">→</div><div class="compare-card current"><small>CONFIGURACIÓN ACTUAL</small><b id="newSummary">12 V · bomba 12 V</b><span id="newConsumption">0.68 A · 8.16 W</span></div></div><div class="compare-table"><div class="compare-row header"><span>PARÁMETRO</span><span>ORIGINAL</span><span>ACTUAL</span><span>DIFERENCIA</span></div><div id="comparisonRows"></div></div><div class="comparison-note" id="comparisonNote">Los valores representan el consumo calculado en régimen de funcionamiento durante una hora.</div></div>
 
 </section>
 <section class="editor" id="editor">
@@ -126,51 +126,48 @@ const wireIds=['wireSupply','wireGround','wireGndReg','wireGndCtrl','wireGndSens
 const wireConnected=Object.fromEntries(wireIds.map(id=>[id,true]));
 let failureTimer=0,fallingParts=[];
 const canvas=$('scene'),ctx=canvas.getContext('2d');
+let currentSolved={sourceV:12,capacity:1,regulatorReady:false,ctrlReady:false,sensorReady:false,controlOutput:5,relayReady:false,relayClosed:false,pumpOn:false,pumpTerminalV:0,loadedSourceV:12,totalCurrent:0,actualPower:0,nominalTotal:0,wireDrop:0,overload:0,issue:'Cargando el motor SPICE...',controlPowered:false,railV:0,controlV:0,pumpCurrent:0,wiringOk:true,valid:false,modelNote:''};
+let comparisonSolved=null,baselineSolved=null,baselineWiring=null,solveSequence=0,solveTimer=0,lastSensorDry=null;
+const spiceEnginePromise=import('./spice-engine.js').then(m=>m.simulateCircuit).catch(error=>{console.error(error);return null;});
+function disconnectedWireNames(){return wireIds.filter(id=>!wireConnected[id]).map(id=>({wireSupply:'alimentación principal',wireGround:'retorno de la fuente',wireGndReg:'masa del regulador',wireGndCtrl:'masa del controlador',wireGndSensor:'masa del sensor',wireGndRelay:'masa del relé',wireReg:'salida del regulador',wireRail:'alimentación del controlador/sensor',wireSensor:'señal del sensor',wireControl:'señal de control',wireLoad:'salida hacia la bomba'}[id]||id));}
+function toCircuitState(r){
+ return {...r,sourceV:r.loadedSourceV,capacity:r.sourceCapacity,nominalTotal:r.totalCurrent,wireDrop:Math.max(0,(Number(part('source').voltage)||0)-r.loadedSourceV),controlOutput:r.controlV||0,valid:r.valid!==false};
+}
+async function solveConfig(config,active,soilDry,wires){
+ const solve=await spiceEnginePromise;
+ if(!solve)throw new Error('No se pudo cargar ngspice-WASM. Comprueba la conexión a internet y vuelve a iniciar.');
+ return solve(config,{running:active,soilDry,disconnected:wires||[]});
+}
+async function runCircuitSimulation(){
+ const sequence=++solveSequence,config=snapshotParts(),wires=disconnectedWireNames(),dry=moisture<65;
+ try{
+  const actual=await solveConfig(config,running,dry,wires);
+  if(sequence!==solveSequence)return currentSolved;
+  currentSolved=toCircuitState(actual);pumpActive=currentSolved.pumpOn;
+  if(baseline){
+   if(!baselineSolved)baselineSolved=await solveConfig(baseline,true,true,baselineWiring||[]);
+   if(sequence!==solveSequence)return currentSolved;
+   comparisonSolved=(running&&dry)?actual:await solveConfig(config,true,true,wires);
+  }
+ }catch(error){
+  if(sequence!==solveSequence)return currentSolved;
+  currentSolved={...currentSolved,valid:false,pumpOn:false,relayClosed:false,loadedSourceV:0,sourceV:0,totalCurrent:0,actualPower:0,pumpTerminalV:0,pumpCurrent:0,issue:'ERROR DEL MOTOR SPICE: '+(error.message||String(error)),wiringOk:wires.length===0};
+ }
+ updateReadings();
+ if(running&&(!currentSolved.wiringOk||/^FALLO|^PROTECCIÓN|^ERROR/.test(currentSolved.issue)))triggerFailureEffects();
+ return currentSolved;
+}
+function scheduleCircuitSimulation(){
+ clearTimeout(solveTimer);solveTimer=setTimeout(()=>runCircuitSimulation(),180);
+}
+function triggerFailureEffects(){
+ failureTimer=2.8;
+ fallingParts=[{x:600,y:335,vx:-.8,vy:-1.5,r:0},{x:625,y:340,vx:1.1,vy:-1.8,r:.3},{x:580,y:342,vx:-1.4,vy:-1.2,r:-.2}];
+}
 const rand=(n)=>{let x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)};
 function part(id){return parts.find(p=>p.id===id)}
 function circuitModel(){
- const wiringOk=wireIds.every(id=>wireConnected[id]);
- const get=id=>part(id),source=get('source'),regulator=get('regulator'),ctrl=get('controller'),sensor=get('sensor'),relay=get('relay'),pump=get('pump');
- const sourceV=Math.max(0,Number(source.voltage)||0),capacity=Math.max(0,Number(source.current)||0);
- const direct5V=regulator.type==='Bypass 5 V directo';
- const regulatorInputOK=direct5V?sourceV>=4.75:sourceV>=7;
- const regulatorReady=regulatorInputOK&&Number(regulator.voltage)>=Math.max(Number(ctrl.voltage),Number(sensor.voltage),Math.min(Number(relay.voltage),5))&&Number(regulator.current)>=((ctrl.current+sensor.current+relay.current)*1.15);
- const ctrlReady=regulatorReady&&Number(regulator.voltage)>=Number(ctrl.voltage);
- const sensorReady=regulatorReady&&Number(regulator.voltage)>=Number(sensor.voltage);
- const controlOutput=ctrl.type==='ESP32 DevKit'?3.3:5;
- const isMosfet=relay.type.includes('MOSFET');
- const relayReady=isMosfet?controlOutput>=2.5:(controlOutput>=Number(relay.voltage)*.7);
- const controlPowered=running&&ctrlReady&&sensorReady&&wiringOk;
- const relayClosed=controlPowered&&relayReady;
- const pumpRated=Number(pump.voltage)||0;
- const requestedPump=running&&relayClosed;
- const lowVoltagePower=(ctrlReady?ctrl.current*ctrl.voltage:0)+(sensorReady?sensor.current*sensor.voltage:0)+(controlPowered?relay.current*relay.voltage:0);
- const estimatedControlCurrent=lowVoltagePower/Math.max(1,sourceV*.88);
- const nominalPumpCurrent=requestedPump?pump.current:0;
- const nominalTotal=estimatedControlCurrent+nominalPumpCurrent;
- const overload=Math.max(0,nominalTotal-capacity);
- const loadedSourceV=Math.max(0,sourceV-overload*1.5);
- const wireDrop=nominalTotal*.12;
- const pumpTerminalV=Math.max(0,loadedSourceV-wireDrop);
- const voltageRatio=pumpRated>0?pumpTerminalV/pumpRated:0;
- const pumpVoltageOK=voltageRatio>=.65&&voltageRatio<=1.2;
- const sourceCanSupply=capacity>0&&nominalTotal<=capacity;
- const pumpOn=requestedPump&&pumpVoltageOK&&sourceCanSupply;
- const motorCurrent=pumpOn?pump.current*Math.max(.45,Math.min(1.25,voltageRatio)):0;
- const actualControlPower=(controlPowered?ctrl.current*ctrl.voltage:0)+(controlPowered?sensor.current*sensor.voltage:0)+(controlPowered?relay.current*relay.voltage:0);
- const totalCurrent=actualControlPower/Math.max(1,loadedSourceV*.88)+motorCurrent;
- const actualPower=loadedSourceV*totalCurrent;
- let issue='Circuito preparado. Pulsa Empezar para energizarlo.';
- if(running&&!wiringOk)issue='FALLO DE CONEXIÓN: hay uno o más cables interrumpidos. Revisa el esquema.';
- else if(running&&!regulatorReady)issue=direct5V?'FALLO: la fuente de 5 V no alcanza o el bypass está sobrecargado.':'FALLO: el regulador DC-DC necesita más tensión de entrada (normalmente 7 V o más) o está sobrecargado.';
- else if(running&&!ctrlReady)issue='FALLO: tensión insuficiente para alimentar el controlador.';
- else if(running&&!sensorReady)issue='FALLO: el sensor no recibe su tensión mínima.';
- else if(running&&!relayReady)issue='FALLO: la salida del controlador no puede activar esta bobina de relé.';
- else if(running&&!sourceCanSupply)issue='PROTECCIÓN: la fuente no puede entregar la corriente requerida.';
- else if(running&&requestedPump&&!pumpVoltageOK)issue='FALLO: tensión fuera del rango admitido por la bomba/carga.';
- else if(pumpOn)issue='Circuito operativo: controlador activo, relé cerrado y carga alimentada.';
- else if(running)issue='Control energizado; salida de potencia desconectada.';
- return {sourceV,capacity,wiringOk,regulatorReady,ctrlReady,sensorReady,controlOutput,relayReady,relayClosed,pumpOn,pumpTerminalV,loadedSourceV,totalCurrent,actualPower,nominalTotal,wireDrop,overload,issue,controlPowered};
+ return currentSolved;
 }
 function updateReadings(){
  const m=circuitModel();pumpActive=m.pumpOn;
@@ -184,15 +181,15 @@ function updateReadings(){
  $('radiusDelta').textContent=m.pumpOn?'Según tensión en bornes de bomba':'Sin alcance: bomba apagada';
  $('miniController').textContent=part('controller').type;
  if($('svgRegulator'))$('svgRegulator').textContent=part('regulator').type.includes('Bypass')?'DIRECTO · '+part('regulator').voltage+' V':part('regulator').voltage+' V / '+part('regulator').current+' A';
- $('svgBusLabel').textContent='+'+Number(part('source').voltage).toFixed(1)+' V';
- $('svgRegRailLabel').textContent='+'+part('regulator').voltage+' V '+(part('regulator').type.includes('Bypass')?'DIRECTOS':'REGULADOS');
- $('diagramVoltageLabel').textContent='Vista funcional · '+Number(part('source').voltage).toFixed(1)+' V DC';
- $('flowSourceVoltage').textContent=Number(part('source').voltage).toFixed(1)+' V DC';
+ $('svgBusLabel').textContent='+'+Number(m.loadedSourceV||0).toFixed(1)+' V';
+ $('svgRegRailLabel').textContent='+'+Number(m.railV||0).toFixed(2)+' V '+(part('regulator').type.includes('Bypass')?'DIRECTOS':'REGULADOS');
+ $('diagramVoltageLabel').textContent='Bus simulado · '+Number(m.loadedSourceV||0).toFixed(2)+' V DC';
+ $('flowSourceVoltage').textContent=Number(m.loadedSourceV||0).toFixed(2)+' V DC';
  $('svgSource').textContent=Number(part('source').voltage).toFixed(1)+' V / '+m.capacity.toFixed(2)+' A máx.';
  $('svgController').textContent=part('controller').type.slice(0,13);
  $('svgRelay').textContent=m.relayClosed?'CERRADO':'ABIERTO';
- $('svgPump').textContent=(m.pumpOn?m.pumpTerminalV.toFixed(1):Number(part('pump').voltage).toFixed(1))+' V / '+Number(part('pump').current).toFixed(2)+' A'+(m.pumpOn?' · ACTIVA':' · APAGADA');
- $('batteryLabel').textContent=part('source').type.toUpperCase()+' · '+m.loadedSourceV.toFixed(1)+' V';
+ $('svgPump').textContent=Number(m.pumpTerminalV||0).toFixed(2)+' V / '+Number(m.pumpCurrent||0).toFixed(3)+' A'+(m.pumpOn?' · ACTIVA':' · APAGADA');
+ $('batteryLabel').textContent=part('source').type.toUpperCase()+' · '+Number(m.loadedSourceV||0).toFixed(2)+' V';
  $('batteryVisual').classList.toggle('low',m.overload>0||m.loadedSourceV<9);
  $('relayLabel').textContent=(m.relayClosed?'RELÉ CERRADO':'RELÉ ABIERTO')+' · '+(m.pumpOn?'CARGA ACTIVA':'BOMBA OFF');
  $('hardwareLed').classList.toggle('on',m.pumpOn);
@@ -215,23 +212,32 @@ function projectedModel(config){
 }
 function updateComparison(){
  if(!baseline)return;
- const base=projectedModel(baseline),now=projectedModel(snapshotParts());
- const fmt=(n,u)=>n.toFixed(u==='A'?3:u==='W'?2:2)+' '+u;
+ const base=baselineSolved,now=comparisonSolved;
+ const fmt=(n,u)=>Number(n||0).toFixed(u==='A'?3:2)+' '+u;
  $('baseSummary').textContent=baseline.find(x=>x.id==='source').type+' · '+baseline.find(x=>x.id==='pump').type;
- $('baseConsumption').textContent=fmt(base.current,'A')+' · '+fmt(base.power,'W');
  $('newSummary').textContent=part('source').type+' · '+part('pump').type;
- $('newConsumption').textContent=fmt(now.current,'A')+' · '+fmt(now.power,'W');
- const rows=[['Tensión en carga',base.voltage,now.voltage,'V'],['Corriente total',base.current,now.current,'A'],['Potencia activa',base.power,now.power,'W'],['Energía en 1 hora',base.power,now.power,'Wh'],['Bomba / relé',base.pumpOn&&base.relayOn?1:0,now.pumpOn&&now.relayOn?1:0,'estado']];
- $('comparisonRows').innerHTML=rows.map(([label,a,b,u])=>{let diff=b-a,format=u==='estado'?(v=>v?'ACTIVO':'INACTIVO'):(v=>v.toFixed(u==='A'?3:2)+' '+u);return '<div class="compare-row"><span>'+label+'</span><span>'+format(a)+'</span><span>'+format(b)+'</span><span class="'+(diff>0?'positive':diff<0?'negative':'')+'">'+(u==='estado'?(a===b?'Sin cambio':b?'Ahora activo':'Ahora inactivo'):(diff>=0?'+':'')+diff.toFixed(u==='A'?3:2)+' '+u)+'</span></div>'}).join('');
- const changed=parts.some((p,i)=>p.type!==baseline[i].type||p.voltage!==baseline[i].voltage||p.current!==baseline[i].current);
- $('compareBadge').textContent=changed?'CONFIGURACIÓN MODIFICADA':'SIN CAMBIOS';$('compareBadge').classList.toggle('changed',changed);$('comparisonPanel').classList.toggle('visible',changed&&!$('editor').classList.contains('show'));
- $('comparisonNote').textContent='Proyección con el sistema solicitado en marcha. Energía estimada durante 1 hora = potencia × 1 h. '+(now.pumpOn?'La bomba puede funcionar con esta configuración.':'La bomba no arranca: revisa compatibilidad de fuente, controlador, relé y carga.');
+ if(!base||!now){
+  $('baseConsumption').textContent='Calculando con ngspice...';$('newConsumption').textContent='Calculando con ngspice...';
+  $('comparisonRows').innerHTML='<div class="compare-row"><span>Estado</span><span>—</span><span>—</span><span>Solver en ejecución</span></div>';
+ }else{
+  $('baseConsumption').textContent=fmt(base.totalCurrent,'A')+' · '+fmt(base.actualPower,'W');
+  $('newConsumption').textContent=fmt(now.totalCurrent,'A')+' · '+fmt(now.actualPower,'W');
+  const rows=[['Tensión en carga',base.loadedSourceV,now.loadedSourceV,'V'],['Corriente de la fuente',base.totalCurrent,now.totalCurrent,'A'],['Potencia de entrada',base.actualPower,now.actualPower,'W'],['Energía en 1 hora',base.actualPower,now.actualPower,'Wh'],['Corriente de la bomba',base.pumpCurrent,now.pumpCurrent,'A'],['Bomba / relé',base.pumpOn&&base.relayClosed?1:0,now.pumpOn&&now.relayClosed?1:0,'estado']];
+  $('comparisonRows').innerHTML=rows.map(([label,a,b,u])=>{const diff=b-a,format=u==='estado'?(v=>v?'ACTIVO':'INACTIVO'):(v=>fmt(v,u));return '<div class="compare-row"><span>'+label+'</span><span>'+format(a)+'</span><span>'+format(b)+'</span><span class="'+(diff>0?'positive':diff<0?'negative':'')+'">'+(u==='estado'?(a===b?'Sin cambio':b?'Ahora activo':'Ahora inactivo'):(diff>=0?'+':'')+diff.toFixed(u==='A'?3:2)+' '+u)+'</span></div>'}).join('');
+ }
+ const changed=parts.some((p,i)=>p.type!==baseline[i].type||p.voltage!==baseline[i].voltage||p.current!==baseline[i].current)||wireIds.some(id=>wireConnected[id]!==((baselineWiring||{})[id]!==false));
+ $('compareBadge').textContent=changed?'CONFIGURACIÓN MODIFICADA':'CONFIGURACIÓN ORIGINAL';$('compareBadge').classList.toggle('changed',changed);
+ $('comparisonPanel').classList.toggle('visible',(changed||running)&&!$('editor').classList.contains('show'));
+ $('comparisonNote').textContent=now?(now.modelNote||'Resultados obtenidos mediante ngspice-WASM. La energía de una hora se calcula a partir de la potencia resuelta.'):'La comparación se actualizará al terminar la simulación SPICE.';
 }
-function setRunning(on){
- running=on;if(on){drySeconds=0;$('dryTimer').textContent='0.0 s';const test=circuitModel();if(!test.pumpOn){failureTimer=2.8;fallingParts=[{x:600,y:335,vx:-.8,vy:-1.5,r:0},{x:625,y:340,vx:1.1,vy:-1.8,r:.3},{x:580,y:342,vx:-1.4,vy:-1.2,r:-.2}];}else{failureTimer=0;fallingParts=[];}}
+async function setRunning(on){
+ running=on;if(on){drySeconds=0;$('dryTimer').textContent='0.0 s';}
  $('statusLamp').classList.toggle('on',on);$('statusText').textContent=on?'SISTEMA SOLICITADO':'SISTEMA DETENIDO';
  $('cycle').textContent=on?'Control activo':'En pausa';
  updateReadings();
+ await runCircuitSimulation();
+ if(on&&(!currentSolved.wiringOk||/^FALLO|^PROTECCIÓN|^ERROR/.test(currentSolved.issue)))triggerFailureEffects();
+ else if(currentSolved.pumpOn){failureTimer=0;fallingParts=[];}
 }
 function drawGrass(){
  const w=1200,h=720;
@@ -289,7 +295,7 @@ function drawWater(dt){
 function frame(t){
  let dt=Math.min(.04,(t-lastTime)/1000||.016);lastTime=t;drawGrass();
  ctx.fillStyle='#5d5a3e';ctx.fillRect(0,0,1200,22);ctx.fillRect(0,698,1200,22);for(let i=0;i<30;i++){ctx.fillStyle=i%2?'#807b58':'#a09a70';ctx.fillRect(i*42+3,4,35,12);ctx.fillRect(i*42+3,704,35,12)}
- if(running){const m=circuitModel();elapsed+=dt;energyWh+=m.actualPower*dt/3600;if(m.pumpOn){drySeconds=0;angle+=dt*2.25;moisture=Math.min(96,moisture+dt*2.1);health=Math.min(1,health+dt*.20);waterLitres+=dt*(8/60)*(m.pumpTerminalV/12);if(flowers.length<52&&Math.random()<dt*.8)flowers.push({x:50+Math.random()*1100,y:55+Math.random()*620,phase:Math.random()*7,type:Math.floor(Math.random()*3),sway:0});}else{drySeconds+=dt;moisture=Math.max(0,moisture-dt*.42);if(drySeconds>3)health=Math.max(.12,health-dt*.055);}}
+ if(running){const dryNow=moisture<65;if(lastSensorDry!==dryNow){lastSensorDry=dryNow;scheduleCircuitSimulation();}const m=circuitModel();elapsed+=dt;energyWh+=m.actualPower*dt/3600;if(m.pumpOn){drySeconds=0;angle+=dt*2.25;moisture=Math.min(96,moisture+dt*2.1);health=Math.min(1,health+dt*.20);waterLitres+=dt*(8/60)*(m.pumpTerminalV/12);if(flowers.length<52&&Math.random()<dt*.8)flowers.push({x:50+Math.random()*1100,y:55+Math.random()*620,phase:Math.random()*7,type:Math.floor(Math.random()*3),sway:0});}else{drySeconds+=dt;moisture=Math.max(0,moisture-dt*.42);if(drySeconds>3)health=Math.max(.12,health-dt*.055);}}
  else{drySeconds+=dt;moisture=Math.max(0,moisture-dt*.42);if(drySeconds>3)health=Math.max(.12,health-dt*.055);}
  drawFlowers(dt);drawSprinkler();drawFailureEffects(dt);drawWater(dt);
  $('moisture').textContent=Math.round(moisture);$('moistureBar').style.width=moisture+'%';$('dryTimer').textContent=drySeconds.toFixed(1)+' s';updateReadings();
@@ -303,18 +309,18 @@ function renderComponents(){
 function renderProperties(){
  const p=part(selected);if(!p)return;
  $('propertyForm').innerHTML='<div class="selected-name">'+p.name+'</div><div class="selected-type">'+p.type+'</div><label>Modelo / reemplazo</label><select id="typeInput">'+p.options.map(o=>'<option '+(o===p.type?'selected':'')+'>'+o+'</option>').join('')+'</select><label>Tensión nominal (V)</label><input id="voltageInput" type="number" min="0" max="48" step=".1" value="'+p.voltage+'"><label>Corriente nominal (A)</label><input id="currentInput" type="number" min="0" max="10" step=".01" value="'+p.current+'"><div class="hint">'+p.desc+'<br><br>Los parámetros modifican las lecturas y etiquetas del esquema. Valores demostrativos: verifica las hojas de datos antes de construir un circuito real.</div>';
- $('typeInput').addEventListener('change',e=>{applyPreset(p,e.target.value);renderComponents();renderProperties();updateReadings();updateComparison()});
- $('voltageInput').addEventListener('input',e=>{p.voltage=Math.max(0,Number(e.target.value)||0);updateReadings();updateComparison()});
- $('currentInput').addEventListener('input',e=>{p.current=Math.max(0,Number(e.target.value)||0);updateReadings();updateComparison()});
+ $('typeInput').addEventListener('change',e=>{applyPreset(p,e.target.value);renderComponents();renderProperties();scheduleCircuitSimulation();updateReadings();updateComparison()});
+ $('voltageInput').addEventListener('input',e=>{p.voltage=Math.max(0,Number(e.target.value)||0);scheduleCircuitSimulation();updateReadings();updateComparison()});
+ $('currentInput').addEventListener('input',e=>{p.current=Math.max(0,Number(e.target.value)||0);scheduleCircuitSimulation();updateReadings();updateComparison()});
 }
-function showEditor(on){$('editor').classList.toggle('show',on);$('simulation').classList.toggle('hide',on);$('editBtn').classList.toggle('active',on);if(on){if(!baseline)baseline=snapshotParts();$('comparisonPanel').classList.remove('visible');renderComponents();renderProperties();document.querySelectorAll('.diagram .node').forEach(n=>n.classList.toggle('selected',n.dataset.node===selected));updateComparison();}}
+function showEditor(on){$('editor').classList.toggle('show',on);$('simulation').classList.toggle('hide',on);$('editBtn').classList.toggle('active',on);if(on){if(!baseline){baseline=snapshotParts();baselineWiring=Object.fromEntries(wireIds.map(id=>[id,wireConnected[id]]));baselineSolved=null;comparisonSolved=null;runCircuitSimulation();}renderComponents();renderProperties();document.querySelectorAll('.diagram .node').forEach(n=>n.classList.toggle('selected',n.dataset.node===selected));updateComparison();}else{updateComparison();}}
 $('startBtn').addEventListener('click',()=>{showEditor(false);setRunning(true)});
 $('stopBtn').addEventListener('click',()=>setRunning(false));
 $('editBtn').addEventListener('click',()=>showEditor(true));
 $('backBtn').addEventListener('click',()=>showEditor(false));
 document.querySelectorAll('.diagram .node').forEach(n=>n.addEventListener('click',()=>selectComponent(n.dataset.node)));
-wireIds.forEach(id=>{const el=$(id);if(!el)return;el.addEventListener('click',e=>{e.stopPropagation();wireConnected[id]=!wireConnected[id];el.classList.toggle('disconnected',!wireConnected[id]);updateReadings();updateComparison();});});
+wireIds.forEach(id=>{const el=$(id);if(!el)return;el.addEventListener('click',e=>{e.stopPropagation();wireConnected[id]=!wireConnected[id];el.classList.toggle('disconnected',!wireConnected[id]);scheduleCircuitSimulation();updateReadings();updateComparison();});});
 for(let i=0;i<34;i++)flowers.push({x:55+rand(i+120)*1090,y:55+rand(i+560)*610,phase:rand(i+900)*7,type:i%3,sway:0});
-setRunning(false);updateReadings();raf=requestAnimationFrame(frame);
+setRunning(false);scheduleCircuitSimulation();updateReadings();raf=requestAnimationFrame(frame);
 </script>
 </body></html>
