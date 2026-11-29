@@ -170,7 +170,9 @@ function buildNetlist(config, options = {}) {
   const minInput = String(regulator.type || "").includes("LM2596") ? 4.5 : 7;
   const regExpr = isBypass
     ? "V(bus)"
-    : "if(V(bus)>=" + minInput.toFixed(2) + " && V(bus)<=40," + vreg.toFixed(5) + ",0)";
+    : String(regulator.type || "").includes("LM2596")
+      ? "if(V(bus)>=4.5 && V(bus)<=40,min(" + vreg.toFixed(5) + ",V(bus)-1.3),0)"
+      : "if(V(bus)>=" + minInput.toFixed(2) + " && V(bus)<=40," + vreg.toFixed(5) + ",0)";
   const regLoadExpr = isBypass
     ? "0"
     : isLinear
@@ -254,8 +256,10 @@ async function simulateCircuitInternal(config, options = {}) {
   const ctrlReady = railV >= cleanNumber(controller.voltage, 5) * 0.9;
   const sensorReady = railV >= cleanNumber(sensor.voltage, 5) * 0.9;
   const isMosfet = String(relay.type || "").includes("MOSFET");
-  const relayReady = isMosfet ? controlV >= 2.5 : controlV >= cleanNumber(relay.voltage, 5) * 0.7;
-  const pumpOn = !!options.running && ctrlReady && sensorReady && relayReady && pumpTerminalV > 0.5 && pumpCurrent > 0.001 && totalCurrent <= sourceCapacity;
+  const controllerOutput = String(controller.type || "").includes("ESP32") ? 3.3 : 5;
+  const relayReady = isMosfet ? controllerOutput >= 2.5 : controllerOutput >= cleanNumber(relay.voltage, 5) * 0.7;
+  const relayClosed = controlV >= 2.5 && relayReady;
+  const pumpOn = !!options.running && !!options.soilDry && ctrlReady && sensorReady && relayClosed && pumpTerminalV > 0.5 && pumpCurrent > 0.001 && totalCurrent <= sourceCapacity;
   const overload = Math.max(0, totalCurrent - sourceCapacity);
   let issue = "Simulación SPICE completada. Sistema en reposo.";
   if (options.running && !regulatorReady) issue = "FALLO: la etapa reguladora no entrega la tensión requerida.";
@@ -268,7 +272,7 @@ async function simulateCircuitInternal(config, options = {}) {
   else if (options.running) issue = "El circuito está alimentado, pero la bomba no recibe corriente.";
   return {
     engine: ENGINE_VERSION, valid: true, points: result.points, pumpOn,
-    relayClosed: relayReady && controlV > 2.5, loadedSourceV, railV, controlV,
+    relayClosed, loadedSourceV, railV, controlV,
     totalCurrent, pumpCurrent, coilCurrent, regulatorOutputCurrent, actualPower: loadedSourceV * totalCurrent,
     pumpTerminalV, sourceCapacity, regulatorReady, ctrlReady, sensorReady,
     relayReady, wiringOk: true, controlPowered: ctrlReady && sensorReady,
