@@ -182,7 +182,7 @@ function buildNetlist(config, options = {}) {
     ? "VCOIL ctrl coil_a 0\nRCOIL coil_a 0 1G\n"
     : "VCOIL ctrl coil_a 0\nRCOIL coil_a coil_b " + relayResistance.toFixed(6) + "\nLCOIL coil_b 0 10m\n";
   const ctrlExpr = active
-    ? "if(V(rail)>=" + (controllerV * 0.9).toFixed(4) + " && V(sense)<2.5," + controllerOutput.toFixed(3) + ",0)"
+    ? "if(V(rail)>=" + (controllerV * 0.9).toFixed(4) + " && V(rail)<=" + (controllerV * 1.1).toFixed(4) + " && V(sense)<2.5," + controllerOutput.toFixed(3) + ",0)"
     : "0";
   return [
     "RiegoLab - simulacion del unico aspersor",
@@ -254,8 +254,10 @@ async function simulateCircuitInternal(config, options = {}) {
     : loadedSourceV >= regulatorInputMin && loadedSourceV <= 40 &&
       railV >= cleanNumber(regulator.voltage, 5) * 0.9 &&
       regulatorOutputCurrent <= cleanNumber(regulator.current, 1);
-  const ctrlReady = railV >= cleanNumber(controller.voltage, 5) * 0.9;
-  const sensorReady = railV >= cleanNumber(sensor.voltage, 5) * 0.9;
+  const ctrlRated = cleanNumber(controller.voltage, 5);
+  const sensorRated = cleanNumber(sensor.voltage, 5);
+  const ctrlReady = railV >= ctrlRated * 0.9 && railV <= ctrlRated * 1.1;
+  const sensorReady = railV >= sensorRated * 0.9 && railV <= sensorRated * 1.1;
   const isMosfet = String(relay.type || "").includes("MOSFET");
   const controllerOutput = String(controller.type || "").includes("ESP32") ? 3.3 : 5;
   const relayReady = isMosfet ? controllerOutput >= 2.5 : controllerOutput >= cleanNumber(relay.voltage, 5) * 0.7;
@@ -264,7 +266,7 @@ async function simulateCircuitInternal(config, options = {}) {
   const overload = Math.max(0, totalCurrent - sourceCapacity);
   let issue = "Simulación SPICE completada. Sistema en reposo.";
   if (options.running && !regulatorReady) issue = "FALLO: la etapa reguladora no entrega la tensión requerida.";
-  else if (options.running && !ctrlReady) issue = "FALLO: tensión insuficiente en el controlador.";
+  else if (options.running && !ctrlReady) issue = "FALLO: tensión del rail fuera del rango admitido por el controlador.";
   else if (options.running && !sensorReady) issue = "FALLO: el sensor no recibe alimentación suficiente.";
   else if (options.running && !relayReady) issue = "FALLO: la salida de control no acciona el elemento de conmutación.";
   else if (options.running && overload > 0) issue = "PROTECCIÓN: la corriente calculada supera la capacidad nominal de la fuente.";
