@@ -159,6 +159,7 @@ function buildNetlist(config, options = {}) {
   const isBypass = String(regulator.type || "").includes("Bypass");
   const isLinear = String(regulator.type || "").includes("lineal");
   const isMosfet = String(relay.type || "").includes("MOSFET");
+  const switchThreshold = isMosfet ? 2.5 : relayV * 0.7;
   const active = !!options.running;
   const soilDry = !!options.soilDry;
   const controllerOutput = String(controller.type || "").includes("ESP32") ? 3.3 : 5;
@@ -201,7 +202,7 @@ function buildNetlist(config, options = {}) {
     coilBranch.trimEnd(),
     "BCTRLLOAD rail 0 I={abs(I(VCOIL))}",
     "SRELAY bus pump_in ctrl 0 SWRELAY",
-    ".model SWRELAY SW(Ron=0.05 Roff=1e9 Vt=2.5 Vh=0.1)",
+    ".model SWRELAY SW(Ron=0.05 Roff=1e9 Vt=" + switchThreshold.toFixed(4) + " Vh=0.1)",
     "VPUMP pump_in motor_in DC 0",
     "RMOTOR motor_in motor_l " + motorResistance.toFixed(6),
     "LMOTOR motor_l 0 10m",
