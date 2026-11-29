@@ -47,7 +47,7 @@ footer{text-align:center;color:#728271;font-size:10px;padding:22px 0 8px}
  <div class="bar"><div><div class="eyebrow">PROYECTO / AUTOMATIZACIÓN</div><div class="heading">Sistema de riego por aspersión</div></div><div class="status"><i class="lamp" id="statusLamp"></i><span id="statusText">EN ESPERA</span></div></div>
  <div class="stage">
   <canvas class="scene" id="scene" width="1200" height="720" aria-label="Jardín visto desde arriba con aspersor"></canvas>
-  <div class="hud"><div class="hudcard"><small>ESTADO DE BOMBA</small><strong id="pumpState">Desactivada</strong></div><div class="hudcard"><small>HUMEDAD DEL SUELO</small><strong><span id="moisture">62</span>%</strong><div class="meter"><i id="moistureBar"></i></div></div><div class="hudcard"><small>CICLO DE RIEGO</small><strong id="cycle">En pausa</strong></div><div class="hudcard"><small>TIEMPO SIN RIEGO</small><strong id="dryTimer">0.0 s</strong></div></div><div class="hardware-readout"><span class="hardware-battery" id="batteryVisual">▰</span><span><b id="batteryLabel">FUENTE 12 V</b><small id="relayLabel">RELÉ ABIERTO · BOMBA OFF</small></span><span class="hardware-led" id="hardwareLed"></span></div>
+  <div class="hud"><div class="hudcard"><small>ESTADO DE BOMBA</small><strong id="pumpState">Desactivada</strong></div><div class="hudcard"><small>HUMEDAD DEL SUELO</small><strong><span id="moisture">62</span>%</strong><div class="meter"><i id="moistureBar"></i></div></div><div class="hudcard"><small>CICLO DE RIEGO</small><strong id="cycle">En pausa</strong></div><div class="hudcard"><small>TIEMPO SIN RIEGO</small><strong id="dryTimer">0.0 s</strong></div></div><div class="hardware-readout"><span class="hardware-battery" id="batteryVisual">▰</span><span><b id="batteryLabel">FUENTE 12 V</b><small id="relayLabel">RELÉ ABIERTO · BOMBA OFF</small></span><span class="hardware-led" id="pumpStatusIndicator"></span></div>
   <div class="legend"><i></i> Agua en movimiento &nbsp; · &nbsp; Vegetación dinámica</div>
  </div>
  <div class="info-grid">
@@ -63,7 +63,7 @@ footer{text-align:center;color:#728271;font-size:10px;padding:22px 0 8px}
    <div class="flow-node"><b>FUENTE</b><small id="flowSourceVoltage">12 V DC</small></div><div class="flow-wire" id="flow1"></div><div class="flow-node"><b>CONTROLADOR</b><small id="miniController">NE555</small></div><div class="flow-wire" id="flow2"></div><div class="flow-node"><b>RELÉ</b><small>Salida</small></div><div class="flow-wire" id="flow3"></div><div class="flow-node"><b>BOMBA</b><small>Motor DC</small></div>
   </div><div class="microcopy" id="circuitStatus">Circuito en reposo. Inicia la simulación para energizarlo.</div></div>
  </div>
- <div class="panel comparison-panel" id="comparisonPanel"><div class="comparison-head"><div><div class="panel-title">CONSUMO DEL ASPERSOR · COMPARACIÓN SPICE</div><div class="comparison-sub">Resultados del circuito original frente a los cambios aplicados</div></div><span class="compare-badge" id="compareBadge">SIN CAMBIOS</span></div><div class="compare-grid"><div class="compare-card"><small>CONFIGURACIÓN ORIGINAL</small><b id="baseSummary">12 V · bomba 12 V</b><span id="baseConsumption">0.68 A · 8.16 W</span></div><div class="compare-arrow">→</div><div class="compare-card current"><small>CONFIGURACIÓN ACTUAL</small><b id="newSummary">12 V · bomba 12 V</b><span id="newConsumption">0.68 A · 8.16 W</span></div></div><div class="compare-table"><div class="compare-row header"><span>PARÁMETRO</span><span>ORIGINAL</span><span>ACTUAL</span><span>DIFERENCIA</span></div><div id="comparisonRows"></div></div><div class="comparison-note" id="comparisonNote">Los valores representan el consumo calculado en régimen de funcionamiento durante una hora.</div></div>
+ <div class="panel comparison-panel" id="comparisonPanel"><div class="comparison-head"><div><div class="panel-title">CONSUMO DEL ASPERSOR · COMPARACIÓN SPICE</div><div class="comparison-sub">Comparación de la primera conexión con la conexión actual</div></div><span class="compare-badge" id="compareBadge">SIN CAMBIOS</span></div><div class="compare-grid"><div class="compare-card"><small>CONEXIÓN INICIAL</small><b id="baseSummary">Calculando...</b><span id="baseConsumption">Calculando con SPICE...</span></div><div class="compare-arrow">→</div><div class="compare-card current"><small>CONEXIÓN ACTUAL</small><b id="newSummary">Calculando...</b><span id="newConsumption">Calculando con SPICE...</span></div></div><div class="compare-table"><div class="compare-row header"><span>PARÁMETRO</span><span>ORIGINAL</span><span>ACTUAL</span><span>DIFERENCIA</span></div><div id="comparisonRows"></div></div><div class="comparison-note" id="comparisonNote">La comparación se completa cuando el motor SPICE termina el cálculo.</div></div>
 
 </section>
 <section class="editor" id="editor">
@@ -71,7 +71,7 @@ footer{text-align:center;color:#728271;font-size:10px;padding:22px 0 8px}
  <div class="editor-layout">
   <div class="panel component-panel"><div class="panel-title">COMPONENTES INSTALADOS · 6</div><div class="component-list" id="componentList"></div><div class="panel-note">Selecciona cualquier bloque para ver sus datos, cambiar el modelo y ajustar sus valores eléctricos.</div></div>
   <div class="panel"><div class="diagram-top"><b>ESQUEMA DE CONEXIONES</b><span id="diagramVoltageLabel">Vista funcional · 12 V DC</span></div>
-   <div class="diagram-wrap"><svg class="diagram" viewBox="0 0 920 620" role="img" aria-label="Circuito funcional con fuente, regulador, controlador, sensor, relé, bomba y LED">
+   <div class="diagram-wrap"><svg class="diagram" viewBox="0 0 920 620" role="img" aria-label="Circuito del aspersor con fuente, regulador, controlador, sensor, relé y bomba">
     <defs><pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M22 0H0V22" fill="none" stroke="#26382a" stroke-width="1"/></pattern></defs><rect width="920" height="620" fill="url(#grid)"/>
     <text x="28" y="32" class="tag">ESQUEMA FUNCIONAL · BUS DC Y RAIL REGULADO 5 V</text>
     <path class="wire power" id="wireSupply" d="M145 220 H190 V105 H650 V205 H700"/>
@@ -195,7 +195,7 @@ function updateReadings(){
  $('batteryLabel').textContent=part('source').type.toUpperCase()+' · '+Number(m.loadedSourceV||0).toFixed(2)+' V';
  $('batteryVisual').classList.toggle('low',m.overload>0||m.loadedSourceV<9);
  $('relayLabel').textContent=(m.relayClosed?'RELÉ CERRADO':'RELÉ ABIERTO')+' · '+(m.pumpOn?'CARGA ACTIVA':'BOMBA OFF');
- $('hardwareLed').classList.toggle('on',m.pumpOn);
+ $('pumpStatusIndicator').classList.toggle('on',m.pumpOn);
  $('pumpState').textContent=m.pumpOn?'En funcionamiento':(running&&moisture>=65?'En pausa · humedad suficiente':running?'Sin alimentación':'Desactivada');
  $('circuitStatus').textContent=m.issue;
  ['flow1','flow2','flow3'].forEach((id,i)=>$(id).classList.toggle('live',running&&(i===0?m.ctrlReady:i===1?m.relayClosed:m.pumpOn)));
