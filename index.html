@@ -68,18 +68,18 @@ footer{text-align:center;color:#728271;font-size:10px;padding:22px 0 8px}
 <section class="editor" id="editor">
  <div class="editor-head"><div><div class="eyebrow">DISEÑO / CIRCUITO ELÉCTRICO</div><h2>Editor del sistema</h2></div><button id="backBtn">← Volver al jardín</button></div>
  <div class="editor-layout">
-  <div class="panel component-panel"><div class="panel-title">COMPONENTES INSTALADOS · 7</div><div class="component-list" id="componentList"></div><div class="panel-note">Selecciona cualquier bloque para ver sus datos, cambiar el modelo y ajustar sus valores eléctricos.</div></div>
+  <div class="panel component-panel"><div class="panel-title">COMPONENTES INSTALADOS · 6</div><div class="component-list" id="componentList"></div><div class="panel-note">Selecciona cualquier bloque para ver sus datos, cambiar el modelo y ajustar sus valores eléctricos.</div></div>
   <div class="panel"><div class="diagram-top"><b>ESQUEMA DE CONEXIONES</b><span id="diagramVoltageLabel">Vista funcional · 12 V DC</span></div>
    <div class="diagram-wrap"><svg class="diagram" viewBox="0 0 920 620" role="img" aria-label="Circuito funcional con fuente, regulador, controlador, sensor, relé, bomba y LED">
     <defs><pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M22 0H0V22" fill="none" stroke="#26382a" stroke-width="1"/></pattern></defs><rect width="920" height="620" fill="url(#grid)"/>
     <text x="28" y="32" class="tag">ESQUEMA FUNCIONAL · BUS DC Y RAIL REGULADO 5 V</text>
     <path class="wire power" id="wireSupply" d="M145 220 H190 V105 H650 V205 H700"/>
-    <path class="wire ground" id="wireGround" d="M145 290 H170 V535 H850 V310"/><path class="wire ground" id="wireGndReg" d="M250 295 V535"/><path class="wire ground" id="wireGndCtrl" d="M505 255 V535"/><path class="wire ground" id="wireGndSensor" d="M500 515 V535"/><path class="wire ground" id="wireGndRelay" d="M697 305 V535"/><path class="wire ground" id="wireGndLed" d="M697 515 V535"/>
-    <path class="wire power" id="wireReg" d="M310 230 H365 V100 H770"/><path class="wire power" id="wireRail" d="M365 100 H505 V145 M697 100 V205 M505 100 V420 M697 100 V420"/>
+    <path class="wire ground" id="wireGround" d="M145 290 H170 V535 H850 V310"/><path class="wire ground" id="wireGndReg" d="M250 295 V535"/><path class="wire ground" id="wireGndCtrl" d="M505 255 V535"/><path class="wire ground" id="wireGndSensor" d="M500 515 V535"/><path class="wire ground" id="wireGndRelay" d="M697 305 V535"/>
+    <path class="wire power" id="wireReg" d="M310 230 H365 V100 H770"/><path class="wire power" id="wireRail" d="M365 100 H505 V145 M697 100 V205 M505 100 V420"/>
     <path class="wire signal" id="wireSensor" d="M500 420 V370 H505 V245"/>
     <path class="wire signal" id="wireControl" d="M565 205 H620 V255 H650"/>
     <path class="wire switched" id="wireLoad" d="M745 255 H775 V245 H790"/>
-    <path class="wire signal" id="wireLed" d="M565 220 H600 V455 H650"/>
+    
     <circle class="junction" cx="190" cy="220" r="5"/><circle class="junction" cx="650" cy="205" r="5"/><circle class="junction" cx="170" cy="535" r="5"/>
     <g class="node" data-node="source" id="node-source"><rect x="35" y="190" width="110" height="125"/><text class="symbol" x="90" y="225" text-anchor="middle">+ −</text><text class="name" x="90" y="252" text-anchor="middle">FUENTE DC</text><text class="detail" x="90" y="274" text-anchor="middle" id="svgSource">12.0 V / 1.00 A máx.</text><text class="detail" x="90" y="296" text-anchor="middle">SALIDA</text></g>
     <g class="node" data-node="regulator" id="node-regulator"><rect x="190" y="185" width="120" height="110"/><text class="symbol" x="250" y="215" text-anchor="middle">DC-DC</text><text class="name" x="250" y="243" text-anchor="middle">REGULADOR</text><text class="detail" x="250" y="266" text-anchor="middle" id="svgRegulator">5 V / 1 A</text></g>
@@ -87,11 +87,10 @@ footer{text-align:center;color:#728271;font-size:10px;padding:22px 0 8px}
     <g class="node" data-node="sensor" id="node-sensor"><rect x="435" y="420" width="130" height="95"/><text class="symbol" x="500" y="452" text-anchor="middle">S</text><text class="name" x="500" y="478" text-anchor="middle">SENSOR</text><text class="detail" x="500" y="497" text-anchor="middle">VCC · SIG · GND</text></g>
     <g class="node" data-node="relay" id="node-relay"><rect x="650" y="205" width="95" height="100"/><text class="symbol" x="697" y="240" text-anchor="middle">K1</text><text class="name" x="697" y="266" text-anchor="middle">RELÉ</text><text class="detail" x="697" y="285" text-anchor="middle" id="svgRelay">5 V · IN</text></g>
     <g class="node" data-node="pump" id="node-pump"><rect x="790" y="190" width="105" height="125"/><text class="symbol" x="842" y="225" text-anchor="middle">M</text><text class="name" x="842" y="252" text-anchor="middle">BOMBA DC</text><text class="detail" x="842" y="274" text-anchor="middle" id="svgPump">12 V / 0.6 A</text><text class="detail" x="842" y="296" text-anchor="middle">MOTOR</text></g>
-    <g class="node" data-node="led" id="node-led"><rect x="650" y="420" width="95" height="95"/><circle class="led" id="svgLed" cx="697" cy="450" r="9"/><text class="name" x="697" y="480" text-anchor="middle">LED</text><text class="detail" x="697" y="498" text-anchor="middle">+ R · GND</text></g>
     <text x="195" y="94" class="pinlabel" id="svgBusLabel">+12 V</text><text x="180" y="555" class="pinlabel">0 V / GND COMÚN</text><text x="320" y="220" class="pinlabel" id="svgRegRailLabel">+5 V REGULADOS</text><text x="575" y="192" class="pinlabel">OUT</text><text x="615" y="240" class="pinlabel">CONTROL</text>
     <text x="28" y="590" class="tag">ÁMBAR: POTENCIA · CELESTE: SEÑAL · VERDE: SALIDA CONMUTADA</text>
    </svg></div>
-   <div class="panel-note">La fuente alimenta el bus de continua; el sensor envía la lectura al controlador; el controlador acciona el relé, que conmuta la bomba. El LED indica el estado de marcha.</div>
+   <div class="panel-note">La fuente alimenta el bus de continua; el sensor envía la lectura al controlador; el controlador acciona el relé, que conmuta la bomba. La bomba alimenta el aspersor cuando el suelo necesita agua.</div>
   </div>
   <div class="panel property-panel"><div class="panel-title">FICHA DEL COMPONENTE</div><div id="propertyForm"><div class="panel-note">Selecciona un componente del listado o directamente en el esquema.</div></div><div class="power-state"><i id="editorLamp"></i><span id="editorPowerText">Circuito desenergizado</span></div></div>
  </div>
@@ -101,13 +100,12 @@ footer{text-align:center;color:#728271;font-size:10px;padding:22px 0 8px}
 <script>
 const $=id=>document.getElementById(id);
 const parts=[
-{id:'source',name:'Fuente de alimentación',type:'Fuente regulada 12 V',icon:'ϟ',options:['Fuente regulada 12 V','Batería 9 V','Fuente regulada 5 V'],voltage:12,current:1,desc:'Fuente DC que alimenta la línea principal. La corriente indicada es la capacidad máxima continua.'},
-{id:'regulator',name:'Regulador DC-DC',type:'Buck 12→5 V · 1 A',icon:'▥',options:['Buck 12→5 V · 1 A','Buck ajustable · 1 A','Regulador lineal 12→5 V','Bypass 5 V directo'],voltage:5,current:1,desc:'Convierte la alimentación principal a 5 V para el controlador, sensor y relé.'},
-{id:'controller',name:'Controlador',type:'NE555',icon:'▦',options:['NE555','Arduino Uno','ESP32 DevKit','Temporizador digital'],voltage:5,current:.02,desc:'Unidad de control. Se alimenta mediante una etapa regulada de baja tensión.'},
-{id:'sensor',name:'Sensor de humedad',type:'Sensor capacitivo',icon:'◉',options:['Sensor capacitivo','Sensor resistivo','Sensor de humedad con módulo'],voltage:5,current:.01,desc:'Sensor alimentado desde el rail regulado. Su señal se interpreta como lectura de humedad.'},
-{id:'relay',name:'Módulo de relé',type:'Relé 5 V · 1 canal',icon:'▤',options:['Relé 5 V · 1 canal','Relé 12 V · 1 canal','MOSFET de potencia'],voltage:5,current:.04,desc:'Elemento de conmutación de la carga. La bobina debe ser compatible con la salida de control.'},
-{id:'pump',name:'Bomba de agua',type:'Bomba DC 12 V',icon:'◈',options:['Bomba DC 12 V','Microbomba DC 6 V','Electroválvula 12 V'],voltage:12,current:.6,desc:'Carga conectada a la salida conmutada. La corriente nominal se ajusta según el modelo.'},
-{id:'led',name:'Indicador de estado',type:'LED verde + resistencia',icon:'●',options:['LED verde + resistencia','LED rojo + resistencia','LED azul + resistencia'],voltage:2,current:.015,desc:'Indicador con resistencia limitadora en serie. Se enciende cuando el circuito de control está alimentado.'}
+{id:'source',name:'Fuente de alimentación',type:'Fuente regulada 12 V',icon:'ϟ',options:['Fuente regulada 12 V','Batería 9 V','Fuente regulada 5 V'],voltage:12,current:1,desc:'Fuente DC que alimenta el circuito. La corriente indicada es la capacidad máxima continua.'},
+{id:'regulator',name:'Regulador DC-DC',type:'Buck 12→5 V · 1 A',icon:'▥',options:['Buck 12→5 V · 1 A','Buck ajustable · 1 A','Regulador lineal 12→5 V','Bypass 5 V directo'],voltage:5,current:1,desc:'Adapta la alimentación para el controlador y el sensor de humedad.'},
+{id:'controller',name:'Controlador',type:'NE555',icon:'▦',options:['NE555','Arduino Uno','ESP32 DevKit','Temporizador digital'],voltage:5,current:.02,desc:'Interpreta la señal del sensor y ordena encender o apagar el riego.'},
+{id:'sensor',name:'Sensor de humedad',type:'Sensor capacitivo',icon:'◉',options:['Sensor capacitivo','Sensor resistivo','Sensor de humedad con módulo'],voltage:5,current:.01,desc:'Mide la humedad del suelo y entrega una señal al controlador.'},
+{id:'relay',name:'Módulo de relé',type:'Relé 5 V · 1 canal',icon:'▤',options:['Relé 5 V · 1 canal','Relé 12 V · 1 canal','MOSFET de potencia'],voltage:5,current:.04,desc:'Conecta o desconecta la alimentación de la bomba según la orden del controlador.'},
+{id:'pump',name:'Bomba del aspersor',type:'Bomba DC 12 V',icon:'◈',options:['Bomba DC 12 V','Microbomba DC 6 V','Electroválvula 12 V'],voltage:12,current:.6,desc:'Impulsa el agua hacia el aspersor. El modelo exacto determina corriente y caudal.'}
 ];
 const presets={
 source:{'Fuente regulada 12 V':{voltage:12,current:1},'Batería 9 V':{voltage:9,current:.5},'Fuente regulada 5 V':{voltage:5,current:1}},
@@ -116,7 +114,6 @@ controller:{'NE555':{voltage:5,current:.02},'Arduino Uno':{voltage:5,current:.05
 sensor:{'Sensor capacitivo':{voltage:5,current:.01},'Sensor resistivo':{voltage:5,current:.015},'Sensor de humedad con módulo':{voltage:5,current:.02}},
 relay:{'Relé 5 V · 1 canal':{voltage:5,current:.07},'Relé 12 V · 1 canal':{voltage:12,current:.04},'MOSFET de potencia':{voltage:5,current:.005}},
 pump:{'Bomba DC 12 V':{voltage:12,current:.6},'Microbomba DC 6 V':{voltage:6,current:.35},'Electroválvula 12 V':{voltage:12,current:.3}},
-led:{'LED verde + resistencia':{voltage:2,current:.015},'LED rojo + resistencia':{voltage:2,current:.012},'LED azul + resistencia':{voltage:3,current:.015}}
 };
 let baseline=null,lastCircuit=null;
 function applyPreset(p,model){p.type=model;const spec=presets[p.id]?.[model];if(spec){p.voltage=spec.voltage;p.current=spec.current;}}
@@ -128,11 +125,11 @@ const canvas=$('scene'),ctx=canvas.getContext('2d');
 const rand=(n)=>{let x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)};
 function part(id){return parts.find(p=>p.id===id)}
 function circuitModel(){
- const get=id=>part(id),source=get('source'),regulator=get('regulator'),ctrl=get('controller'),sensor=get('sensor'),relay=get('relay'),pump=get('pump'),led=get('led');
+ const get=id=>part(id),source=get('source'),regulator=get('regulator'),ctrl=get('controller'),sensor=get('sensor'),relay=get('relay'),pump=get('pump');
  const sourceV=Math.max(0,Number(source.voltage)||0),capacity=Math.max(0,Number(source.current)||0);
  const direct5V=regulator.type==='Bypass 5 V directo';
  const regulatorInputOK=direct5V?sourceV>=4.75:sourceV>=7;
- const regulatorReady=regulatorInputOK&&Number(regulator.voltage)>=Math.max(Number(ctrl.voltage),Number(sensor.voltage),Math.min(Number(relay.voltage),5))&&Number(regulator.current)>=((ctrl.current+sensor.current+relay.current+led.current)*1.15);
+ const regulatorReady=regulatorInputOK&&Number(regulator.voltage)>=Math.max(Number(ctrl.voltage),Number(sensor.voltage),Math.min(Number(relay.voltage),5))&&Number(regulator.current)>=((ctrl.current+sensor.current+relay.current)*1.15);
  const ctrlReady=regulatorReady&&Number(regulator.voltage)>=Number(ctrl.voltage);
  const sensorReady=regulatorReady&&Number(regulator.voltage)>=Number(sensor.voltage);
  const controlOutput=ctrl.type==='ESP32 DevKit'?3.3:5;
@@ -142,7 +139,7 @@ function circuitModel(){
  const relayClosed=controlPowered&&relayReady;
  const pumpRated=Number(pump.voltage)||0;
  const requestedPump=running&&relayClosed;
- const lowVoltagePower=(ctrlReady?ctrl.current*ctrl.voltage:0)+(sensorReady?sensor.current*sensor.voltage:0)+(controlPowered?relay.current*relay.voltage:0)+(controlPowered?led.current*led.voltage:0);
+ const lowVoltagePower=(ctrlReady?ctrl.current*ctrl.voltage:0)+(sensorReady?sensor.current*sensor.voltage:0)+(controlPowered?relay.current*relay.voltage:0);
  const estimatedControlCurrent=lowVoltagePower/Math.max(1,sourceV*.88);
  const nominalPumpCurrent=requestedPump?pump.current:0;
  const nominalTotal=estimatedControlCurrent+nominalPumpCurrent;
@@ -155,7 +152,7 @@ function circuitModel(){
  const sourceCanSupply=capacity>0&&nominalTotal<=capacity;
  const pumpOn=requestedPump&&pumpVoltageOK&&sourceCanSupply;
  const motorCurrent=pumpOn?pump.current*Math.max(.45,Math.min(1.25,voltageRatio)):0;
- const actualControlPower=(controlPowered?ctrl.current*ctrl.voltage:0)+(controlPowered?sensor.current*sensor.voltage:0)+(controlPowered?relay.current*relay.voltage:0)+(controlPowered?led.current*led.voltage:0);
+ const actualControlPower=(controlPowered?ctrl.current*ctrl.voltage:0)+(controlPowered?sensor.current*sensor.voltage:0)+(controlPowered?relay.current*relay.voltage:0);
  const totalCurrent=actualControlPower/Math.max(1,loadedSourceV*.88)+motorCurrent;
  const actualPower=loadedSourceV*totalCurrent;
  let issue='Circuito preparado. Pulsa Empezar para energizarlo.';
@@ -197,10 +194,10 @@ function updateReadings(){
  $('circuitStatus').textContent=m.issue;
  ['flow1','flow2','flow3'].forEach((id,i)=>$(id).classList.toggle('live',running&&(i===0?m.ctrlReady:i===1?m.relayClosed:m.pumpOn)));
  $('flow2').classList.toggle('failed',running&&!m.relayReady);$('flow3').classList.toggle('failed',running&&!m.pumpOn);
- ['wireSupply','wireGround','wireReg','wireRail','wireGndReg','wireGndCtrl','wireGndSensor','wireGndRelay','wireGndLed'].forEach(id=>$(id).classList.toggle('live',running&&m.ctrlReady));
+ ['wireSupply','wireGround','wireReg','wireRail','wireGndReg','wireGndCtrl','wireGndSensor','wireGndRelay'].forEach(id=>$(id).classList.toggle('live',running&&m.ctrlReady));
  $('wireSensor').classList.toggle('live',running&&m.sensorReady);$('wireControl').classList.toggle('live',running&&m.relayReady);
- $('wireLoad').classList.toggle('live',m.pumpOn);$('wireLed').classList.toggle('live',running&&m.controlPowered);
- $('svgLed').classList.toggle('on',running&&m.controlPowered);$('editorLamp').classList.toggle('on',m.pumpOn);$('editorPowerText').textContent=m.issue;
+ $('wireLoad').classList.toggle('live',m.pumpOn);
+ $('editorLamp').classList.toggle('on',m.pumpOn);$('editorPowerText').textContent=m.issue;
  $('node-source').classList.toggle('failed',running&&!m.regulatorReady);$('node-regulator').classList.toggle('failed',running&&!m.regulatorReady);$('node-controller').classList.toggle('failed',running&&!m.ctrlReady);$('node-sensor').classList.toggle('failed',running&&!m.sensorReady);$('node-relay').classList.toggle('failed',running&&!m.relayReady);$('node-pump').classList.toggle('failed',running&&!m.pumpOn);
  updateComparison();
  return m;
