@@ -183,7 +183,7 @@ function buildNetlist(config, options = {}) {
     ? "VCOIL ctrl coil_a 0\nRCOIL coil_a 0 1G\n"
     : "VCOIL ctrl coil_a 0\nRCOIL coil_a coil_b " + relayResistance.toFixed(6) + "\nLCOIL coil_b 0 10m\n";
   const ctrlExpr = active
-    ? "if(V(rail)>=" + (controllerV * 0.9).toFixed(4) + " && V(rail)<=" + (controllerV * 1.1).toFixed(4) + " && V(sense)<2.5," + controllerOutput.toFixed(3) + ",0)"
+    ? "if(V(rail)>=" + (controllerV * 0.9).toFixed(4) + " && V(rail)<=" + (controllerV * 1.1).toFixed(4) + " && V(rail)>=" + (sensorV * 0.9).toFixed(4) + " && V(rail)<=" + (sensorV * 1.1).toFixed(4) + " && V(sense)<2.5," + controllerOutput.toFixed(3) + ",0)"
     : "0";
   return [
     "RiegoLab - simulacion del unico aspersor",
