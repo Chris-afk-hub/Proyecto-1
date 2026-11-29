@@ -149,10 +149,10 @@ function circuitModel(){
  const pumpTerminalV=Math.max(0,loadedSourceV-wireDrop);
  const voltageRatio=pumpRated>0?pumpTerminalV/pumpRated:0;
  const pumpVoltageOK=voltageRatio>=.65&&voltageRatio<=1.2;
- const sourceCanSupply=capacity>0&&nominalTotal<=capacity*1.35;
+ const sourceCanSupply=capacity>0&&nominalTotal<=capacity;
  const pumpOn=requestedPump&&pumpVoltageOK&&sourceCanSupply;
  const motorCurrent=pumpOn?pump.current*Math.max(.45,Math.min(1.25,voltageRatio)):0;
- const actualControlPower=(ctrlReady?ctrl.current*ctrl.voltage:0)+(sensorReady?sensor.current*sensor.voltage:0)+(controlPowered?relay.current*relay.voltage:0)+(controlPowered?led.current*led.voltage:0);
+ const actualControlPower=(controlPowered?ctrl.current*ctrl.voltage:0)+(controlPowered?sensor.current*sensor.voltage:0)+(controlPowered?relay.current*relay.voltage:0)+(controlPowered?led.current*led.voltage:0);
  const totalCurrent=actualControlPower/Math.max(1,loadedSourceV*.88)+motorCurrent;
  const actualPower=loadedSourceV*totalCurrent;
  let issue='Circuito preparado. Pulsa Empezar para energizarlo.';
