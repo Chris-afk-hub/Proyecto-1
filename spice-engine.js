@@ -13,6 +13,7 @@ let startupResolve = null;
 let startupReject = null;
 let startupReady = false;
 let lastEngineError = "";
+let simulationQueue = Promise.resolve();
 const commandList = [" ", "source test.cir", "run", "write out.raw"];
 
 function getInput() {
@@ -214,7 +215,7 @@ function readValue(values, name) {
   return Number.isFinite(n) ? n : 0;
 }
 
-export async function simulateCircuit(config, options = {}) {
+async function simulateCircuitInternal(config, options = {}) {
   const disconnected = options.disconnected || [];
   if (disconnected.length) {
     return {
@@ -273,4 +274,10 @@ export async function simulateCircuit(config, options = {}) {
     relayReady, wiringOk: true, controlPowered: ctrlReady && sensorReady,
     overload, issue, modelNote: "Solver ngspice real. El regulador se representa como fuente ideal regulada con límites de entrada/corriente; la bomba es una carga R-L equivalente calculada desde sus datos nominales. No sustituye el modelo de fabricante ni simula la mecánica/hidráulica."
   };
+}
+
+export function simulateCircuit(config, options = {}) {
+  const task = simulationQueue.then(() => simulateCircuitInternal(config, options));
+  simulationQueue = task.catch(() => {});
+  return task;
 }
