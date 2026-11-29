@@ -166,9 +166,10 @@ function buildNetlist(config, options = {}) {
   const controllerResistance = Math.max(1, controllerV / controlI);
   const sensorResistance = Math.max(1, sensorV / sensorI);
   const relayResistance = Math.max(1, relayV / relayI);
+  const minInput = String(regulator.type || "").includes("LM2596") ? 4.5 : 7;
   const regExpr = isBypass
     ? "V(bus)"
-    : "if(V(bus)>=7 && V(bus)<=40," + vreg.toFixed(5) + ",0)";
+    : "if(V(bus)>=" + minInput.toFixed(2) + " && V(bus)<=40," + vreg.toFixed(5) + ",0)";
   const regLoadExpr = isBypass
     ? "0"
     : isLinear
@@ -195,13 +196,14 @@ function buildNetlist(config, options = {}) {
     "VSENSOR sense 0 DC " + senseVoltage.toFixed(5),
     "BCTRL ctrl 0 V={" + ctrlExpr + "}",
     coilBranch.trimEnd(),
+    "BCTRLLOAD rail 0 I={abs(I(VCOIL))}",
     "SRELAY bus pump_in ctrl 0 SWRELAY",
     ".model SWRELAY SW(Ron=0.05 Roff=1e9 Vt=2.5 Vh=0.1)",
     "VPUMP pump_in motor_in DC 0",
     "RMOTOR motor_in motor_l " + motorResistance.toFixed(6),
     "LMOTOR motor_l 0 10m",
     ".tran 0.1m 10m",
-    ".save v(bus) v(rail) v(ctrl) v(pump_in) i(VMAIN) i(VPUMP) i(VCOIL)",
+    ".save v(bus) v(rail) v(ctrl) v(pump_in) i(VMAIN) i(VPUMP) i(VCOIL) i(VREGSENSE)",
     ".end",
     ""
   ].join("\n");
@@ -234,6 +236,7 @@ export async function simulateCircuit(config, options = {}) {
   const totalCurrent = Math.abs(readValue(v, "i(vmain)"));
   const pumpCurrent = Math.abs(readValue(v, "i(vpump)"));
   const coilCurrent = Math.abs(readValue(v, "i(vcoil)"));
+  const regulatorOutputCurrent = Math.abs(readValue(v, "i(vregsense)"));
   const source = config.find(p => p.id === "source") || {};
   const regulator = config.find(p => p.id === "regulator") || {};
   const controller = config.find(p => p.id === "controller") || {};
@@ -241,9 +244,12 @@ export async function simulateCircuit(config, options = {}) {
   const relay = config.find(p => p.id === "relay") || {};
   const pump = config.find(p => p.id === "pump") || {};
   const sourceCapacity = cleanNumber(source.current, 1);
+  const regulatorInputMin = String(regulator.type || "").includes("LM2596") ? 4.5 : 7;
   const regulatorReady = String(regulator.type || "").includes("Bypass")
     ? loadedSourceV >= 4.75 && loadedSourceV <= 5.25
-    : loadedSourceV >= 7 && loadedSourceV <= 40 && railV >= cleanNumber(regulator.voltage, 5) * 0.9;
+    : loadedSourceV >= regulatorInputMin && loadedSourceV <= 40 &&
+      railV >= cleanNumber(regulator.voltage, 5) * 0.9 &&
+      regulatorOutputCurrent <= cleanNumber(regulator.current, 1);
   const ctrlReady = railV >= cleanNumber(controller.voltage, 5) * 0.9;
   const sensorReady = railV >= cleanNumber(sensor.voltage, 5) * 0.9;
   const isMosfet = String(relay.type || "").includes("MOSFET");
@@ -257,13 +263,14 @@ export async function simulateCircuit(config, options = {}) {
   else if (options.running && !relayReady) issue = "FALLO: la salida de control no acciona el elemento de conmutación.";
   else if (options.running && overload > 0) issue = "PROTECCIÓN: la corriente calculada supera la capacidad nominal de la fuente.";
   else if (pumpOn) issue = "Circuito operativo: el solver SPICE confirma tensión y corriente en la carga del aspersor.";
+  else if (options.running && !soilDry) issue = "Sensor: humedad suficiente; el aspersor permanece apagado.";
   else if (options.running) issue = "El circuito está alimentado, pero la bomba no recibe corriente.";
   return {
     engine: ENGINE_VERSION, valid: true, points: result.points, pumpOn,
     relayClosed: relayReady && controlV > 2.5, loadedSourceV, railV, controlV,
-    totalCurrent, pumpCurrent, coilCurrent, actualPower: loadedSourceV * totalCurrent,
+    totalCurrent, pumpCurrent, coilCurrent, regulatorOutputCurrent, actualPower: loadedSourceV * totalCurrent,
     pumpTerminalV, sourceCapacity, regulatorReady, ctrlReady, sensorReady,
     relayReady, wiringOk: true, controlPowered: ctrlReady && sensorReady,
-    overload, issue, modelNote: "Solución SPICE con regulador ideal equivalente y carga R-L de bomba. No es una simulación electromecánica ni un modelo de fabricante de la bomba."
+    overload, issue, modelNote: "Solver ngspice real. El regulador se representa como fuente ideal regulada con límites de entrada/corriente; la bomba es una carga R-L equivalente calculada desde sus datos nominales. No sustituye el modelo de fabricante ni simula la mecánica/hidráulica."
   };
 }
