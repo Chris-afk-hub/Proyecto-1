@@ -173,18 +173,18 @@ function circuitModel(){
  return currentSolved;
 }
 function updateReadings(){
- const m=circuitModel();pumpActive=m.pumpOn;
+ const m=circuitModel(),activePump=running&&activePump,activeRelay=running&&activeRelay;pumpActive=activePump;
  $('voltageRead').textContent=m.loadedSourceV.toFixed(2)+' V';$('currentRead').textContent=m.totalCurrent.toFixed(3)+' A';
  $('powerRead').textContent=m.actualPower.toFixed(2)+' W';$('energyRead').textContent=energyWh.toFixed(3)+' Wh';$('waterRead').textContent=waterLitres.toFixed(2)+' L';
- $('radiusRead').textContent=(m.pumpOn?Math.max(0,4*m.pumpTerminalV/Math.max(1,part('pump').voltage)):0).toFixed(1)+' m';
+ $('radiusRead').textContent=(activePump?Math.max(0,4*m.pumpTerminalV/Math.max(1,part('pump').voltage)):0).toFixed(1)+' m';
  if(baselineSolved){
   const dv=m.loadedSourceV-baselineSolved.loadedSourceV,di=m.totalCurrent-baselineSolved.totalCurrent;
   $('voltageDelta').textContent=(dv>=0?'+':'')+dv.toFixed(2)+' V vs. inicial';
   $('currentDelta').textContent=(di>=0?'+':'')+di.toFixed(3)+' A vs. inicial';
  }else{$('voltageDelta').textContent='Comparando con conexión inicial';$('currentDelta').textContent='Comparando con conexión inicial';}
  $('powerDelta').textContent=m.actualPower.toFixed(2)+' W de entrada';$('energyDelta').textContent='Acumulado durante esta sesión';
- $('waterDelta').textContent=m.pumpOn?'Caudal de referencia: '+(8*m.pumpTerminalV/12).toFixed(1)+' L/min':'Sin caudal: bomba detenida';
- $('radiusDelta').textContent=m.pumpOn?'Según tensión en bornes de bomba':'Sin alcance: bomba apagada';
+ $('waterDelta').textContent=activePump?'Caudal de referencia: '+(8*m.pumpTerminalV/12).toFixed(1)+' L/min':'Sin caudal: bomba detenida';
+ $('radiusDelta').textContent=activePump?'Según tensión en bornes de bomba':'Sin alcance: bomba apagada';
  $('miniController').textContent=part('controller').type;
  if($('svgRegulator'))$('svgRegulator').textContent=part('regulator').type.includes('Bypass')?'DIRECTO · '+part('regulator').voltage+' V':part('regulator').voltage+' V / '+part('regulator').current+' A';
  $('svgBusLabel').textContent='+'+Number(m.loadedSourceV||0).toFixed(1)+' V';
@@ -193,21 +193,21 @@ function updateReadings(){
  $('flowSourceVoltage').textContent=Number(m.loadedSourceV||0).toFixed(2)+' V DC';
  $('svgSource').textContent=Number(part('source').voltage).toFixed(1)+' V / '+m.capacity.toFixed(2)+' A máx.';
  $('svgController').textContent=part('controller').type.slice(0,13);
- $('svgRelay').textContent=m.relayClosed?'CERRADO':'ABIERTO';
- $('svgPump').textContent=Number(m.pumpTerminalV||0).toFixed(2)+' V / '+Number(m.pumpCurrent||0).toFixed(3)+' A'+(m.pumpOn?' · ACTIVA':' · APAGADA');
+ $('svgRelay').textContent=activeRelay?'CERRADO':'ABIERTO';
+ $('svgPump').textContent=Number(m.pumpTerminalV||0).toFixed(2)+' V / '+Number(m.pumpCurrent||0).toFixed(3)+' A'+(activePump?' · ACTIVA':' · APAGADA');
  $('batteryLabel').textContent=part('source').type.toUpperCase()+' · '+Number(m.loadedSourceV||0).toFixed(2)+' V';
  $('batteryVisual').classList.toggle('low',m.overload>0||m.loadedSourceV<9);
- $('relayLabel').textContent=(m.relayClosed?'RELÉ CERRADO':'RELÉ ABIERTO')+' · '+(m.pumpOn?'CARGA ACTIVA':'BOMBA OFF');
- $('pumpStatusIndicator').classList.toggle('on',m.pumpOn);
- $('pumpState').textContent=m.pumpOn?'En funcionamiento':(running&&moisture>=65?'En pausa · humedad suficiente':running?'Sin alimentación':'Desactivada');
+ $('relayLabel').textContent=(activeRelay?'RELÉ CERRADO':'RELÉ ABIERTO')+' · '+(activePump?'CARGA ACTIVA':'BOMBA OFF');
+ $('pumpStatusIndicator').classList.toggle('on',activePump);
+ $('pumpState').textContent=activePump?'En funcionamiento':(running&&moisture>=65?'En pausa · humedad suficiente':running?'Sin alimentación':'Desactivada');
  $('circuitStatus').textContent=m.issue;
- ['flow1','flow2','flow3'].forEach((id,i)=>$(id).classList.toggle('live',running&&(i===0?m.ctrlReady:i===1?m.relayClosed:m.pumpOn)));
- $('flow2').classList.toggle('failed',running&&!m.relayReady);$('flow3').classList.toggle('failed',running&&moisture<65&&!m.pumpOn);
+ ['flow1','flow2','flow3'].forEach((id,i)=>$(id).classList.toggle('live',running&&(i===0?m.ctrlReady:i===1?activeRelay:activePump)));
+ $('flow2').classList.toggle('failed',running&&!m.relayReady);$('flow3').classList.toggle('failed',running&&moisture<65&&!activePump);
  ['wireSupply','wireGround','wireReg','wireRail','wireGndReg','wireGndCtrl','wireGndSensor','wireGndRelay'].forEach(id=>$(id).classList.toggle('live',running&&m.ctrlReady));
- $('wireSensor').classList.toggle('live',running&&m.sensorReady);$('wireControl').classList.toggle('live',running&&m.relayClosed);
- $('wireLoad').classList.toggle('live',m.pumpOn);
- $('editorLamp').classList.toggle('on',m.pumpOn);$('editorPowerText').textContent=m.issue;
- $('node-source').classList.toggle('failed',running&&!m.regulatorReady);$('node-regulator').classList.toggle('failed',running&&!m.regulatorReady);$('node-controller').classList.toggle('failed',running&&!m.ctrlReady);$('node-sensor').classList.toggle('failed',running&&!m.sensorReady);$('node-relay').classList.toggle('failed',running&&!m.relayReady);$('node-pump').classList.toggle('failed',running&&moisture<65&&!m.pumpOn);
+ $('wireSensor').classList.toggle('live',running&&m.sensorReady);$('wireControl').classList.toggle('live',running&&activeRelay);
+ $('wireLoad').classList.toggle('live',activePump);
+ $('editorLamp').classList.toggle('on',activePump);$('editorPowerText').textContent=m.issue;
+ $('node-source').classList.toggle('failed',running&&!m.regulatorReady);$('node-regulator').classList.toggle('failed',running&&!m.regulatorReady);$('node-controller').classList.toggle('failed',running&&!m.ctrlReady);$('node-sensor').classList.toggle('failed',running&&!m.sensorReady);$('node-relay').classList.toggle('failed',running&&!m.relayReady);$('node-pump').classList.toggle('failed',running&&moisture<65&&!activePump);
  updateComparison();
  return m;
 }
