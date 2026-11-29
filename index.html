@@ -286,10 +286,12 @@ function drawSprinkler(){
  if(pumpActive){for(let side of [-1,1])for(let j=0;j<4;j++){let start=angle+(side===1?0:Math.PI),spread=(rand(performance.now()*.08+j*41+side*9)-.5)*.5,ang=start+spread;particles.push({x:cx+Math.cos(start)*62,y:cy-31+Math.sin(start)*62,vx:Math.cos(ang)*(1.4+rand(performance.now()+j)*1.6),vy:Math.sin(ang)*1.2-.3,life:32+rand(performance.now()+j*13)*25});}}
 }
 function drawFailureEffects(dt){
- if(failureTimer>0){
-  failureTimer=Math.max(0,failureTimer-dt);
+ if(failureTimer>1.8){
+  failureTimer=Math.max(1.8,failureTimer-dt);
   for(let i=0;i<5;i++){const x=600+(Math.random()-.5)*38,y=334+(Math.random()-.5)*26;ctx.strokeStyle=i%2?'#ffd36b':'#ff8058';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+(Math.random()-.5)*24,y+(Math.random()-.5)*26);ctx.stroke();}
+  return;
  }
+ if(failureTimer>0)failureTimer=Math.max(0,failureTimer-dt);
  fallingParts=fallingParts.filter(p=>p.y<760);
  fallingParts.forEach(p=>{p.vy+=.12*dt*60;p.x+=p.vx*dt*60;p.y+=p.vy*dt*60;p.r+=p.vx*.002;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.r);ctx.fillStyle='#657c68';ctx.fillRect(-13,-5,26,10);ctx.fillStyle='#c2cbb9';ctx.fillRect(-8,-8,16,5);ctx.restore();});
 }
