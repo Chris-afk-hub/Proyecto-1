@@ -288,3 +288,5 @@ export function simulateCircuit(config, options = {}) {
   simulationQueue = task.catch(() => {});
   return task;
 }
+
+export { buildNetlist };
