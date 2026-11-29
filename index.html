@@ -117,7 +117,7 @@ relay:{'Relé 5 V · 1 canal':{voltage:5,current:.07},'Relé 12 V · 1 canal':{v
 pump:{'Bomba DC 12 V':{voltage:12,current:.6},'Microbomba DC 6 V':{voltage:6,current:.35},'Electroválvula 12 V':{voltage:12,current:.3}},
 led:{'LED verde + resistencia':{voltage:2,current:.015},'LED rojo + resistencia':{voltage:2,current:.012},'LED azul + resistencia':{voltage:3,current:.015}}
 };
-let baseline=null,pumpActive=false,lastCircuit=null;
+let baseline=null,lastCircuit=null;
 function applyPreset(p,model){p.type=model;const spec=presets[p.id]?.[model];if(spec){p.voltage=spec.voltage;p.current=spec.current;}}
 function snapshotParts(){return parts.map(p=>({id:p.id,type:p.type,voltage:p.voltage,current:p.current}));}
 function restoreBaseline(){return baseline||snapshotParts();}
