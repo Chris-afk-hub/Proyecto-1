@@ -34,6 +34,7 @@ main{width:min(1500px,100%);margin:auto;padding:24px clamp(12px,2.5vw,32px) 16px
 footer{text-align:center;color:#728271;font-size:10px;padding:22px 0 8px}
 @media(max-width:1050px){.editor-layout{grid-template-columns:220px minmax(0,1fr)}.property-panel{grid-column:1/-1;position:static}.info-grid{grid-template-columns:1fr}}
 @media(max-width:650px){header{height:auto;padding:12px;align-items:flex-start;flex-direction:column}.actions{width:100%}.actions button{flex:1;padding:9px 7px;font-size:12px}main{padding:17px 10px}.heading{font-size:15px}.scene{height:440px;min-height:340px;max-height:60vh}.hud{top:9px;left:9px;gap:5px}.hudcard{min-width:80px;padding:6px 8px}.hudcard small{font-size:8px}.hudcard strong{font-size:12px}.legend{top:auto;bottom:10px;right:10px}.metrics{gap:5px}.metric{padding:8px}.metric strong{font-size:15px}.editor-layout{grid-template-columns:1fr}.component-panel,.property-panel{position:static}.component-list{display:grid;grid-template-columns:1fr 1fr}.diagram-wrap{padding:8px}.editor-head{align-items:flex-start}.editor-head h2{font-size:14px}}
+.wire{cursor:pointer;pointer-events:stroke}.wire.disconnected{stroke:#ef7166!important;stroke-dasharray:5 7!important;opacity:.95;filter:drop-shadow(0 0 3px #e85b51)}
 </style>
 </head>
 <body>
@@ -121,10 +122,14 @@ function snapshotParts(){return parts.map(p=>({id:p.id,type:p.type,voltage:p.vol
 function restoreBaseline(){return baseline||snapshotParts();}
 let running=false,pumpActive=false,selected='source',angle=0,particles=[],moisture=62,health=1,flowers=[],lastTime=0,raf=0,drySeconds=0,energyWh=0,waterLitres=0,elapsed=0;
 const reference={source:12,controller:5,relay:5,pump:12,pumpCurrent:.6};
+const wireIds=['wireSupply','wireGround','wireGndReg','wireGndCtrl','wireGndSensor','wireGndRelay','wireReg','wireRail','wireSensor','wireControl','wireLoad'];
+const wireConnected=Object.fromEntries(wireIds.map(id=>[id,true]));
+let failureTimer=0,fallingParts=[];
 const canvas=$('scene'),ctx=canvas.getContext('2d');
 const rand=(n)=>{let x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)};
 function part(id){return parts.find(p=>p.id===id)}
 function circuitModel(){
+ const wiringOk=wireIds.every(id=>wireConnected[id]);
  const get=id=>part(id),source=get('source'),regulator=get('regulator'),ctrl=get('controller'),sensor=get('sensor'),relay=get('relay'),pump=get('pump');
  const sourceV=Math.max(0,Number(source.voltage)||0),capacity=Math.max(0,Number(source.current)||0);
  const direct5V=regulator.type==='Bypass 5 V directo';
@@ -135,7 +140,7 @@ function circuitModel(){
  const controlOutput=ctrl.type==='ESP32 DevKit'?3.3:5;
  const isMosfet=relay.type.includes('MOSFET');
  const relayReady=isMosfet?controlOutput>=2.5:(controlOutput>=Number(relay.voltage)*.7);
- const controlPowered=running&&ctrlReady&&sensorReady;
+ const controlPowered=running&&ctrlReady&&sensorReady&&wiringOk;
  const relayClosed=controlPowered&&relayReady;
  const pumpRated=Number(pump.voltage)||0;
  const requestedPump=running&&relayClosed;
@@ -156,7 +161,8 @@ function circuitModel(){
  const totalCurrent=actualControlPower/Math.max(1,loadedSourceV*.88)+motorCurrent;
  const actualPower=loadedSourceV*totalCurrent;
  let issue='Circuito preparado. Pulsa Empezar para energizarlo.';
- if(running&&!regulatorReady)issue=direct5V?'FALLO: la fuente de 5 V no alcanza o el bypass está sobrecargado.':'FALLO: el regulador DC-DC necesita más tensión de entrada (normalmente 7 V o más) o está sobrecargado.';
+ if(running&&!wiringOk)issue='FALLO DE CONEXIÓN: hay uno o más cables interrumpidos. Revisa el esquema.';
+ else if(running&&!regulatorReady)issue=direct5V?'FALLO: la fuente de 5 V no alcanza o el bypass está sobrecargado.':'FALLO: el regulador DC-DC necesita más tensión de entrada (normalmente 7 V o más) o está sobrecargado.';
  else if(running&&!ctrlReady)issue='FALLO: tensión insuficiente para alimentar el controlador.';
  else if(running&&!sensorReady)issue='FALLO: el sensor no recibe su tensión mínima.';
  else if(running&&!relayReady)issue='FALLO: la salida del controlador no puede activar esta bobina de relé.';
@@ -164,7 +170,7 @@ function circuitModel(){
  else if(running&&requestedPump&&!pumpVoltageOK)issue='FALLO: tensión fuera del rango admitido por la bomba/carga.';
  else if(pumpOn)issue='Circuito operativo: controlador activo, relé cerrado y carga alimentada.';
  else if(running)issue='Control energizado; salida de potencia desconectada.';
- return {sourceV,capacity,regulatorReady,ctrlReady,sensorReady,controlOutput,relayReady,relayClosed,pumpOn,pumpTerminalV,loadedSourceV,totalCurrent,actualPower,nominalTotal,wireDrop,overload,issue,controlPowered};
+ return {sourceV,capacity,wiringOk,regulatorReady,ctrlReady,sensorReady,controlOutput,relayReady,relayClosed,pumpOn,pumpTerminalV,loadedSourceV,totalCurrent,actualPower,nominalTotal,wireDrop,overload,issue,controlPowered};
 }
 function updateReadings(){
  const m=circuitModel();pumpActive=m.pumpOn;
@@ -222,7 +228,7 @@ function updateComparison(){
  $('comparisonNote').textContent='Proyección con el sistema solicitado en marcha. Energía estimada durante 1 hora = potencia × 1 h. '+(now.pumpOn?'La bomba puede funcionar con esta configuración.':'La bomba no arranca: revisa compatibilidad de fuente, controlador, relé y carga.');
 }
 function setRunning(on){
- running=on;if(on){drySeconds=0;$('dryTimer').textContent='0.0 s';}
+ running=on;if(on){drySeconds=0;$('dryTimer').textContent='0.0 s';const test=circuitModel();if(!test.pumpOn){failureTimer=2.8;fallingParts=[{x:600,y:335,vx:-.8,vy:-1.5,r:0},{x:625,y:340,vx:1.1,vy:-1.8,r:.3},{x:580,y:342,vx:-1.4,vy:-1.2,r:-.2}];}else{failureTimer=0;fallingParts=[];}}
  $('statusLamp').classList.toggle('on',on);$('statusText').textContent=on?'SISTEMA SOLICITADO':'SISTEMA DETENIDO';
  $('cycle').textContent=on?'Control activo':'En pausa';
  updateReadings();
@@ -269,6 +275,14 @@ function drawSprinkler(){
  ctx.fillStyle='#fff1b5';ctx.font='bold 12px ui-monospace,monospace';ctx.fillText('GIRO '+Math.round(((angle%(Math.PI*2)+Math.PI*2)%(Math.PI*2))*180/Math.PI)+'°',cx+76,cy-73);
  if(pumpActive){for(let side of [-1,1])for(let j=0;j<4;j++){let start=angle+(side===1?0:Math.PI),spread=(rand(performance.now()*.08+j*41+side*9)-.5)*.5,ang=start+spread;particles.push({x:cx+Math.cos(start)*62,y:cy-31+Math.sin(start)*62,vx:Math.cos(ang)*(1.4+rand(performance.now()+j)*1.6),vy:Math.sin(ang)*1.2-.3,life:32+rand(performance.now()+j*13)*25});}}
 }
+function drawFailureEffects(dt){
+ if(failureTimer>0){
+  failureTimer=Math.max(0,failureTimer-dt);
+  for(let i=0;i<5;i++){const x=600+(Math.random()-.5)*38,y=334+(Math.random()-.5)*26;ctx.strokeStyle=i%2?'#ffd36b':'#ff8058';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+(Math.random()-.5)*24,y+(Math.random()-.5)*26);ctx.stroke();}
+ }
+ fallingParts=fallingParts.filter(p=>p.y<760);
+ fallingParts.forEach(p=>{p.vy+=.12*dt*60;p.x+=p.vx*dt*60;p.y+=p.vy*dt*60;p.r+=p.vx*.002;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.r);ctx.fillStyle='#657c68';ctx.fillRect(-13,-5,26,10);ctx.fillStyle='#c2cbb9';ctx.fillRect(-8,-8,16,5);ctx.restore();});
+}
 function drawWater(dt){
  particles=particles.filter(p=>p.life>0);particles.forEach(p=>{p.x+=p.vx*dt*60;p.y+=p.vy*dt*60;p.vy+=.018*dt*60;p.life-=dt*60;ctx.globalAlpha=Math.min(.85,p.life/22);ctx.fillStyle='#a9e6f0';ctx.beginPath();ctx.ellipse(p.x,p.y,2.2,3.8,Math.atan2(p.vy,p.vx),0,7);ctx.fill();ctx.globalAlpha=1;});
 }
@@ -277,7 +291,7 @@ function frame(t){
  ctx.fillStyle='#5d5a3e';ctx.fillRect(0,0,1200,22);ctx.fillRect(0,698,1200,22);for(let i=0;i<30;i++){ctx.fillStyle=i%2?'#807b58':'#a09a70';ctx.fillRect(i*42+3,4,35,12);ctx.fillRect(i*42+3,704,35,12)}
  if(running){const m=circuitModel();elapsed+=dt;energyWh+=m.actualPower*dt/3600;if(m.pumpOn){drySeconds=0;angle+=dt*2.25;moisture=Math.min(96,moisture+dt*2.1);health=Math.min(1,health+dt*.20);waterLitres+=dt*(8/60)*(m.pumpTerminalV/12);if(flowers.length<52&&Math.random()<dt*.8)flowers.push({x:50+Math.random()*1100,y:55+Math.random()*620,phase:Math.random()*7,type:Math.floor(Math.random()*3),sway:0});}else{drySeconds+=dt;moisture=Math.max(0,moisture-dt*.42);if(drySeconds>3)health=Math.max(.12,health-dt*.055);}}
  else{drySeconds+=dt;moisture=Math.max(0,moisture-dt*.42);if(drySeconds>3)health=Math.max(.12,health-dt*.055);}
- drawFlowers(dt);drawSprinkler();drawWater(dt);
+ drawFlowers(dt);drawSprinkler();drawFailureEffects(dt);drawWater(dt);
  $('moisture').textContent=Math.round(moisture);$('moistureBar').style.width=moisture+'%';$('dryTimer').textContent=drySeconds.toFixed(1)+' s';updateReadings();
  raf=requestAnimationFrame(frame);
 }
@@ -299,6 +313,7 @@ $('stopBtn').addEventListener('click',()=>setRunning(false));
 $('editBtn').addEventListener('click',()=>showEditor(true));
 $('backBtn').addEventListener('click',()=>showEditor(false));
 document.querySelectorAll('.diagram .node').forEach(n=>n.addEventListener('click',()=>selectComponent(n.dataset.node)));
+wireIds.forEach(id=>{const el=$(id);if(!el)return;el.addEventListener('click',e=>{e.stopPropagation();wireConnected[id]=!wireConnected[id];el.classList.toggle('disconnected',!wireConnected[id]);updateReadings();updateComparison();});});
 for(let i=0;i<34;i++)flowers.push({x:55+rand(i+120)*1090,y:55+rand(i+560)*610,phase:rand(i+900)*7,type:i%3,sway:0});
 setRunning(false);updateReadings();raf=requestAnimationFrame(frame);
 </script>
