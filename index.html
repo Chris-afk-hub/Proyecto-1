@@ -27,6 +27,10 @@ main{width:min(1500px,100%);margin:auto;padding:24px clamp(12px,2.5vw,32px) 16px
 .diagram .wire.power{stroke:#d2ad70;stroke-width:4}.diagram .wire.ground{stroke:#8b9ca4;stroke-width:3}.diagram .wire.signal{stroke:#6fc4df;stroke-width:3;stroke-dasharray:8 5}.diagram .wire.switched{stroke:#b2d77b;stroke-width:4}.diagram .pinlabel{fill:#d8e2d1;font:10px ui-monospace,monospace}.diagram .junction{fill:#e6d6a8;stroke:#111a14;stroke-width:2}.diagram .node rect{stroke-width:2}.diagram .node .symbol{font-size:18px}
 @media(max-width:650px){.hardware-readout{left:9px;bottom:9px;padding:7px 9px}.hud{max-width:calc(100% - 18px)}.hudcard{min-width:75px}.metric em{font-size:8px}}
 
+
+.comparison-panel{margin-top:14px}.comparison-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.comparison-sub{font-size:11px;color:#93a28f;margin-top:-7px}.compare-badge{font-size:9px;letter-spacing:1px;border:1px solid #4c6548;color:#a9d67b;padding:6px 9px;border-radius:20px}.compare-badge.changed{border-color:#9b7645;color:#e7c184}.compare-grid{display:grid;grid-template-columns:1fr 32px 1fr;gap:10px;align-items:center;margin:12px 0}.compare-card{padding:12px;background:#111b15;border:1px solid #304333;border-radius:8px}.compare-card.current{border-color:#668b4f}.compare-card small,.compare-card b,.compare-card span{display:block}.compare-card small{font-size:9px;letter-spacing:1px;color:#9cac96}.compare-card b{font-size:13px;margin:5px 0}.compare-card span{font-size:11px;color:#bdd69f}.compare-arrow{text-align:center;color:#9dbb7c;font-size:20px}.compare-table{border:1px solid #304333;border-radius:8px;overflow:hidden}.compare-row{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;gap:8px;padding:9px 11px;border-bottom:1px solid #2c3d30;font-size:10px}.compare-row:last-child{border-bottom:0}.compare-row.header{background:#111b15;color:#91a48d;font-size:9px;letter-spacing:.7px}.compare-row span:not(:first-child){font-variant-numeric:tabular-nums}.compare-row .positive{color:#e4a17e}.compare-row .negative{color:#a9d67b}.comparison-note{font-size:10px;color:#839482;margin-top:10px}.component-state{font-size:10px;border-radius:6px;padding:7px 9px;background:#111b15;border:1px solid #354b39;margin-top:10px;color:#c5d5bb}.component-state.warn{border-color:#805c3f;color:#e7b78e}.property-panel .spec-line{font-size:10px;color:#a5b59e;margin-top:8px}.flow-node.failed{border-color:#985c4c;background:#34221e}.flow-node.live{border-color:#8eae68;box-shadow:0 0 10px #a6e76d22}
+@media(max-width:650px){.compare-grid{grid-template-columns:1fr}.compare-arrow{transform:rotate(90deg)}.compare-row{grid-template-columns:1.1fr 1fr 1fr 1fr;gap:4px;padding:8px 6px;font-size:9px}.compare-row.header{font-size:8px}}
+
 footer{text-align:center;color:#728271;font-size:10px;padding:22px 0 8px}
 @media(max-width:1050px){.editor-layout{grid-template-columns:220px minmax(0,1fr)}.property-panel{grid-column:1/-1;position:static}.info-grid{grid-template-columns:1fr}}
 @media(max-width:650px){header{height:auto;padding:12px;align-items:flex-start;flex-direction:column}.actions{width:100%}.actions button{flex:1;padding:9px 7px;font-size:12px}main{padding:17px 10px}.heading{font-size:15px}.scene{height:440px;min-height:340px;max-height:60vh}.hud{top:9px;left:9px;gap:5px}.hudcard{min-width:80px;padding:6px 8px}.hudcard small{font-size:8px}.hudcard strong{font-size:12px}.legend{top:auto;bottom:10px;right:10px}.metrics{gap:5px}.metric{padding:8px}.metric strong{font-size:15px}.editor-layout{grid-template-columns:1fr}.component-panel,.property-panel{position:static}.component-list{display:grid;grid-template-columns:1fr 1fr}.diagram-wrap{padding:8px}.editor-head{align-items:flex-start}.editor-head h2{font-size:14px}}
@@ -89,54 +93,125 @@ footer{text-align:center;color:#728271;font-size:10px;padding:22px 0 8px}
   </div>
   <div class="panel property-panel"><div class="panel-title">FICHA DEL COMPONENTE</div><div id="propertyForm"><div class="panel-note">Selecciona un componente del listado o directamente en el esquema.</div></div><div class="power-state"><i id="editorLamp"></i><span id="editorPowerText">Circuito desenergizado</span></div></div>
  </div>
+ <div class="panel comparison-panel" id="comparisonPanel"><div class="comparison-head"><div><div class="panel-title">ANÁLISIS DEL CAMBIO DE COMPONENTES</div><div class="comparison-sub">Comparación del circuito original con la configuración actual</div></div><span class="compare-badge" id="compareBadge">SIN CAMBIOS</span></div><div class="compare-grid"><div class="compare-card"><small>CONFIGURACIÓN ORIGINAL</small><b id="baseSummary">12 V · bomba 12 V</b><span id="baseConsumption">0.68 A · 8.16 W</span></div><div class="compare-arrow">→</div><div class="compare-card current"><small>CONFIGURACIÓN ACTUAL</small><b id="newSummary">12 V · bomba 12 V</b><span id="newConsumption">0.68 A · 8.16 W</span></div></div><div class="compare-table"><div class="compare-row header"><span>PARÁMETRO</span><span>ORIGINAL</span><span>ACTUAL</span><span>DIFERENCIA</span></div><div id="comparisonRows"></div></div><div class="comparison-note" id="comparisonNote">Los valores representan el consumo calculado en régimen de funcionamiento durante una hora.</div></div>
 </section>
 <footer>RIEGOLAB · SIMULADOR EDUCATIVO DE ELECTRÓNICA · PROTOTIPO INTERACTIVO</footer>
 </main>
 <script>
 const $=id=>document.getElementById(id);
 const parts=[
-{id:'source',name:'Fuente de alimentación',type:'Fuente regulada 12 V',icon:'ϟ',options:['Fuente regulada 12 V','Batería 9 V','Fuente regulada 5 V'],voltage:12,current:1,desc:'Alimenta el bus de corriente continua del sistema.'},
-{id:'controller',name:'Controlador',type:'NE555',icon:'▦',options:['NE555','Arduino Uno','ESP32 DevKit','Temporizador digital'],voltage:5,current:.02,desc:'Procesa la lectura del sensor y ordena el ciclo de riego.'},
-{id:'sensor',name:'Sensor de humedad',type:'Sensor capacitivo',icon:'◉',options:['Sensor capacitivo','Sensor resistivo','Sensor de humedad con módulo'],voltage:5,current:.01,desc:'Detecta el nivel de humedad del suelo y envía una señal al controlador.'},
-{id:'relay',name:'Módulo de relé',type:'Relé 5 V · 1 canal',icon:'▤',options:['Relé 5 V · 1 canal','Relé 12 V · 1 canal','MOSFET de potencia'],voltage:5,current:.04,desc:'Actúa como interruptor electrónico entre el control y la carga.'},
-{id:'pump',name:'Bomba de agua',type:'Bomba DC 12 V',icon:'◈',options:['Bomba DC 12 V','Microbomba DC 6 V','Electroválvula 12 V'],voltage:12,current:.6,desc:'Impulsa el agua desde el depósito hacia el aspersor.'},
-{id:'led',name:'Indicador de estado',type:'LED verde + resistencia',icon:'●',options:['LED verde + resistencia','LED rojo + resistencia','LED azul + resistencia'],voltage:2,current:.015,desc:'Señaliza visualmente cuándo el circuito está energizado.'}
+{id:'source',name:'Fuente de alimentación',type:'Fuente regulada 12 V',icon:'ϟ',options:['Fuente regulada 12 V','Batería 9 V','Fuente regulada 5 V'],voltage:12,current:1,desc:'Fuente DC que alimenta la línea principal. La corriente indicada es la capacidad máxima continua.'},
+{id:'controller',name:'Controlador',type:'NE555',icon:'▦',options:['NE555','Arduino Uno','ESP32 DevKit','Temporizador digital'],voltage:5,current:.02,desc:'Unidad de control. Se alimenta mediante una etapa regulada de baja tensión.'},
+{id:'sensor',name:'Sensor de humedad',type:'Sensor capacitivo',icon:'◉',options:['Sensor capacitivo','Sensor resistivo','Sensor de humedad con módulo'],voltage:5,current:.01,desc:'Sensor alimentado desde el rail regulado. Su señal se interpreta como lectura de humedad.'},
+{id:'relay',name:'Módulo de relé',type:'Relé 5 V · 1 canal',icon:'▤',options:['Relé 5 V · 1 canal','Relé 12 V · 1 canal','MOSFET de potencia'],voltage:5,current:.04,desc:'Elemento de conmutación de la carga. La bobina debe ser compatible con la salida de control.'},
+{id:'pump',name:'Bomba de agua',type:'Bomba DC 12 V',icon:'◈',options:['Bomba DC 12 V','Microbomba DC 6 V','Electroválvula 12 V'],voltage:12,current:.6,desc:'Carga conectada a la salida conmutada. La corriente nominal se ajusta según el modelo.'},
+{id:'led',name:'Indicador de estado',type:'LED verde + resistencia',icon:'●',options:['LED verde + resistencia','LED rojo + resistencia','LED azul + resistencia'],voltage:2,current:.015,desc:'Indicador con resistencia limitadora en serie. Se enciende cuando el circuito de control está alimentado.'}
 ];
-let running=false,selected='source',angle=0,rotorDir=1,particles=[],moisture=62,health=1,flowers=[],lastTime=0,raf=0,drySeconds=0,energyWh=0,waterLitres=0,elapsed=0;
-const reference={source:12,controller:5,relay:5,pump:12,pumpCurrent:.6};
+const presets={
+source:{'Fuente regulada 12 V':{voltage:12,current:1},'Batería 9 V':{voltage:9,current:.5},'Fuente regulada 5 V':{voltage:5,current:1}},
+controller:{'NE555':{voltage:5,current:.02},'Arduino Uno':{voltage:5,current:.05},'ESP32 DevKit':{voltage:3.3,current:.08},'Temporizador digital':{voltage:5,current:.025}},
+sensor:{'Sensor capacitivo':{voltage:5,current:.01},'Sensor resistivo':{voltage:5,current:.015},'Sensor de humedad con módulo':{voltage:5,current:.02}},
+relay:{'Relé 5 V · 1 canal':{voltage:5,current:.07},'Relé 12 V · 1 canal':{voltage:12,current:.04},'MOSFET de potencia':{voltage:5,current:.005}},
+pump:{'Bomba DC 12 V':{voltage:12,current:.6},'Microbomba DC 6 V':{voltage:6,current:.35},'Electroválvula 12 V':{voltage:12,current:.3}},
+led:{'LED verde + resistencia':{voltage:2,current:.015},'LED rojo + resistencia':{voltage:2,current:.012},'LED azul + resistencia':{voltage:3,current:.015}}
+};
+let baseline=null,pumpActive=false,lastCircuit=null;
+function applyPreset(p,model){p.type=model;const spec=presets[p.id]?.[model];if(spec){p.voltage=spec.voltage;p.current=spec.current;}}
+function snapshotParts(){return parts.map(p=>({id:p.id,type:p.type,voltage:p.voltage,current:p.current}));}
+function restoreBaseline(){return baseline||snapshotParts();}
 const canvas=$('scene'),ctx=canvas.getContext('2d');
 const rand=(n)=>{let x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)};
 function part(id){return parts.find(p=>p.id===id)}
+function circuitModel(){
+ const get=id=>part(id),source=get('source'),ctrl=get('controller'),sensor=get('sensor'),relay=get('relay'),pump=get('pump'),led=get('led');
+ const sourceV=Math.max(0,Number(source.voltage)||0),capacity=Math.max(0,Number(source.current)||0);
+ const ctrlReady=sourceV>=Number(ctrl.voltage)+.7;
+ const sensorReady=ctrlReady&&sourceV>=Number(sensor.voltage)+.7;
+ const controlOutput=ctrl.type==='ESP32 DevKit'?3.3:5;
+ const isMosfet=relay.type.includes('MOSFET');
+ const relayReady=isMosfet?controlOutput>=2.5:(controlOutput>=Number(relay.voltage)*.7);
+ const controlPowered=running&&ctrlReady&&sensorReady;
+ const relayClosed=controlPowered&&relayReady;
+ const pumpRated=Number(pump.voltage)||0;
+ const requestedPump=running&&relayClosed;
+ const estimatedControlCurrent=(ctrlReady?ctrl.current:0)+(sensorReady?sensor.current:0)+(controlPowered?relay.current:0)+(controlPowered?led.current:0);
+ const nominalPumpCurrent=requestedPump?pump.current:0;
+ const nominalTotal=estimatedControlCurrent+nominalPumpCurrent;
+ const overload=Math.max(0,nominalTotal-capacity);
+ const loadedSourceV=Math.max(0,sourceV-overload*1.5);
+ const wireDrop=nominalTotal*.12;
+ const pumpTerminalV=Math.max(0,loadedSourceV-wireDrop);
+ const voltageRatio=pumpRated>0?pumpTerminalV/pumpRated:0;
+ const pumpVoltageOK=voltageRatio>=.65&&voltageRatio<=1.2;
+ const sourceCanSupply=capacity>0&&nominalTotal<=capacity*1.35;
+ const pumpOn=requestedPump&&pumpVoltageOK&&sourceCanSupply;
+ const motorCurrent=pumpOn?pump.current*Math.max(.55,Math.min(1.25,voltageRatio)):0;
+ const totalCurrent=(ctrlReady?ctrl.current:0)+(sensorReady?sensor.current:0)+(controlPowered?relay.current:0)+(controlPowered?led.current:0)+motorCurrent;
+ const actualPower=loadedSourceV*totalCurrent;
+ let issue='Circuito preparado. Pulsa Empezar para energizarlo.';
+ if(running&&!ctrlReady)issue='FALLO: tensión insuficiente para alimentar el controlador.';
+ else if(running&&!sensorReady)issue='FALLO: el sensor no recibe su tensión mínima.';
+ else if(running&&!relayReady)issue='FALLO: la salida del controlador no puede activar esta bobina de relé.';
+ else if(running&&!sourceCanSupply)issue='PROTECCIÓN: la fuente no puede entregar la corriente requerida.';
+ else if(running&&requestedPump&&!pumpVoltageOK)issue='FALLO: tensión fuera del rango admitido por la bomba/carga.';
+ else if(pumpOn)issue='Circuito operativo: controlador activo, relé cerrado y carga alimentada.';
+ else if(running)issue='Control energizado; salida de potencia desconectada.';
+ return {sourceV,capacity,ctrlReady,sensorReady,controlOutput,relayReady,relayClosed,pumpOn,pumpTerminalV,loadedSourceV,totalCurrent,actualPower,nominalTotal,wireDrop,overload,issue,controlPowered};
+}
 function updateReadings(){
- const v=Number(part('source').voltage)||0;
- const loadCurrent=running?(Number(part('pump').current)||0)+(Number(part('controller').current)||0)+(Number(part('relay').current)||0)+(Number(part('led').current)||0):0;
- const watts=v*loadCurrent;
- const delta=(value,base,unit)=>{let d=value-base;return Math.abs(d)<.0001?'Sin cambios':(d>0?'▲ +':'▼ ')+d.toFixed(2)+' '+unit+' vs. inicial';};
- $('voltageRead').textContent=v.toFixed(1)+' V';$('currentRead').textContent=loadCurrent.toFixed(2)+' A';
- $('powerRead').textContent=watts.toFixed(2)+' W';$('energyRead').textContent=energyWh.toFixed(3)+' Wh';$('waterRead').textContent=waterLitres.toFixed(2)+' L';
- $('radiusRead').textContent=(Math.max(0,Number(part('pump').voltage)||0)/3).toFixed(1)+' m';
- $('voltageDelta').textContent=delta(v,reference.source,'V');$('currentDelta').textContent=running?delta(Number(part('pump').current)||0,reference.pumpCurrent,'A en bomba'):'Bomba apagada';
- $('powerDelta').textContent=running?watts.toFixed(2)+' W instantáneos':'0 W instantáneos';
- $('energyDelta').textContent='Acumulado desde que comenzó';$('waterDelta').textContent='Estimación · 8 L/min al valor base';
- $('radiusDelta').textContent=delta(Number(part('pump').voltage)||0,reference.pump,'V de bomba');
- ['voltageDelta','currentDelta','radiusDelta'].forEach(id=>$(id).classList.toggle('up',$(''+id).textContent.includes('▲')));
+ const m=circuitModel();pumpActive=m.pumpOn;
+ $('voltageRead').textContent=m.loadedSourceV.toFixed(2)+' V';$('currentRead').textContent=m.totalCurrent.toFixed(3)+' A';
+ $('powerRead').textContent=m.actualPower.toFixed(2)+' W';$('energyRead').textContent=energyWh.toFixed(3)+' Wh';$('waterRead').textContent=waterLitres.toFixed(2)+' L';
+ $('radiusRead').textContent=(m.pumpOn?Math.max(0,4*m.pumpTerminalV/Math.max(1,part('pump').voltage)):0).toFixed(1)+' m';
+ $('voltageDelta').textContent=(m.loadedSourceV-12>=0?'+':'')+(m.loadedSourceV-12).toFixed(2)+' V vs. base';
+ $('currentDelta').textContent=(m.totalCurrent-(.02+.01+.07+.015+.6)>=0?'+':'')+(m.totalCurrent-(.02+.01+.07+.015+.6)).toFixed(3)+' A vs. base';
+ $('powerDelta').textContent=m.actualPower.toFixed(2)+' W instantáneos';$('energyDelta').textContent='Acumulado durante esta sesión';
+ $('waterDelta').textContent=m.pumpOn?'Caudal estimado: '+(8*m.pumpTerminalV/12).toFixed(1)+' L/min':'Sin caudal: bomba detenida';
+ $('radiusDelta').textContent=m.pumpOn?'Según tensión en bornes de bomba':'Sin alcance: bomba apagada';
  $('miniController').textContent=part('controller').type;
- $('svgSource').textContent=v+' V / '+part('source').current+' A';
+ $('svgSource').textContent=m.loadedSourceV.toFixed(1)+' V / '+m.capacity+' A máx.';
  $('svgController').textContent=part('controller').type.slice(0,13);
- $('svgRelay').textContent=part('relay').voltage+' V · IN';
- $('svgPump').textContent=part('pump').voltage+' V / '+part('pump').current+' A';
- $('batteryLabel').textContent=part('source').type.toUpperCase()+' · '+v+' V';
- $('batteryVisual').classList.toggle('low',v<9);
- $('relayLabel').textContent=(running?'RELÉ CERRADO':'RELÉ ABIERTO')+' · '+(running?'BOMBA ON':'BOMBA OFF')+' · '+part('relay').type;
- $('hardwareLed').classList.toggle('on',running);
+ $('svgRelay').textContent=m.relayClosed?'CERRADO':'ABIERTO';
+ $('svgPump').textContent=m.pumpOn?m.pumpTerminalV.toFixed(1)+' V / '+m.totalCurrent.toFixed(2)+' A':'SIN ALIMENTAR';
+ $('batteryLabel').textContent=part('source').type.toUpperCase()+' · '+m.loadedSourceV.toFixed(1)+' V';
+ $('batteryVisual').classList.toggle('low',m.overload>0||m.loadedSourceV<9);
+ $('relayLabel').textContent=(m.relayClosed?'RELÉ CERRADO':'RELÉ ABIERTO')+' · '+(m.pumpOn?'CARGA ACTIVA':'BOMBA OFF');
+ $('hardwareLed').classList.toggle('on',m.pumpOn);
+ $('pumpState').textContent=m.pumpOn?'En funcionamiento':(running?'Sin alimentación':'Desactivada');
+ $('circuitStatus').textContent=m.issue;
+ ['flow1','flow2','flow3'].forEach((id,i)=>$(id).classList.toggle('live',running&&(i===0?m.ctrlReady:i===1?m.relayClosed:m.pumpOn)));
+ $('flow2').classList.toggle('failed',running&&!m.relayReady);$('flow3').classList.toggle('failed',running&&!m.pumpOn);
+ ['wireSupply','wireGround'].forEach(id=>$(id).classList.toggle('live',running&&m.ctrlReady));
+ $('wireSensor').classList.toggle('live',running&&m.sensorReady);$('wireControl').classList.toggle('live',running&&m.relayReady);
+ $('wireLoad').classList.toggle('live',m.pumpOn);$('wireLed').classList.toggle('live',running&&m.controlPowered);
+ $('svgLed').classList.toggle('on',running&&m.controlPowered);$('editorLamp').classList.toggle('on',m.pumpOn);$('editorPowerText').textContent=m.issue;
+ $('node-source').classList.toggle('failed',running&&!m.ctrlReady);$('node-relay').classList.toggle('failed',running&&!m.relayReady);$('node-pump').classList.toggle('failed',running&&!m.pumpOn);
+ updateComparison();
+ return m;
+}
+function projectedModel(config){
+ const old=parts.map(p=>({...p}));config.forEach(x=>{const p=part(x.id);Object.assign(p,x)});
+ const was=running;running=true;const result=circuitModel();const projected={current:result.totalCurrent,power:result.actualPower,voltage:result.loadedSourceV,pumpOn:result.pumpOn,relayOn:result.relayClosed};
+ parts.forEach((p,i)=>Object.assign(p,old[i]));running=was;return projected;
+}
+function updateComparison(){
+ if(!baseline)return;
+ const base=projectedModel(baseline),now=projectedModel(snapshotParts());
+ const fmt=(n,u)=>n.toFixed(u==='A'?3:u==='W'?2:2)+' '+u;
+ $('baseSummary').textContent=baseline.find(x=>x.id==='source').type+' · '+baseline.find(x=>x.id==='pump').type;
+ $('baseConsumption').textContent=fmt(base.current,'A')+' · '+fmt(base.power,'W');
+ $('newSummary').textContent=part('source').type+' · '+part('pump').type;
+ $('newConsumption').textContent=fmt(now.current,'A')+' · '+fmt(now.power,'W');
+ const rows=[['Tensión en carga',base.voltage,now.voltage,'V'],['Corriente total',base.current,now.current,'A'],['Potencia activa',base.power,now.power,'W'],['Energía en 1 hora',base.power,now.power,'Wh'],['Bomba / relé',base.pumpOn&&base.relayOn?1:0,now.pumpOn&&now.relayOn?1:0,'estado']];
+ $('comparisonRows').innerHTML=rows.map(([label,a,b,u])=>{let diff=b-a,format=u==='estado'?(v=>v?'ACTIVO':'INACTIVO'):(v=>v.toFixed(u==='A'?3:2)+' '+u);return '<div class="compare-row"><span>'+label+'</span><span>'+format(a)+'</span><span>'+format(b)+'</span><span class="'+(diff>0?'positive':diff<0?'negative':'')+'">'+(u==='estado'?(a===b?'Sin cambio':b?'Ahora activo':'Ahora inactivo'):(diff>=0?'+':'')+diff.toFixed(u==='A'?3:2)+' '+u)+'</span></div>'}).join('');
+ const changed=parts.some((p,i)=>p.type!==baseline[i].type||p.voltage!==baseline[i].voltage||p.current!==baseline[i].current);
+ $('compareBadge').textContent=changed?'CONFIGURACIÓN MODIFICADA':'SIN CAMBIOS';$('compareBadge').classList.toggle('changed',changed);
+ $('comparisonNote').textContent='Proyección con el sistema solicitado en marcha. Energía estimada durante 1 hora = potencia × 1 h. '+(now.pumpOn?'La bomba puede funcionar con esta configuración.':'La bomba no arranca: revisa compatibilidad de fuente, controlador, relé y carga.');
 }
 function setRunning(on){
- if(on && !running){drySeconds=0;$('dryTimer').textContent='0.0 s';}
- running=on;$('statusLamp').classList.toggle('on',on);$('statusText').textContent=on?'SISTEMA ACTIVO':'SISTEMA DETENIDO';
- $('pumpState').textContent=on?'En funcionamiento':'Desactivada';$('cycle').textContent=on?'Regando':'En pausa';
- $('circuitStatus').textContent=on?'Circuito energizado · El relé cierra el contacto y alimenta la bomba.':'Circuito en reposo · Relé abierto; bomba sin consumo.';
- ['flow1','flow2','flow3','wireSupply','wireGround','wireSensor','wireControl','wireLoad','wireLed'].forEach(id=>$(id).classList.toggle('live',on));
- $('svgLed').classList.toggle('on',on);$('editorLamp').classList.toggle('on',on);$('editorPowerText').textContent=on?'Circuito energizado':'Circuito desenergizado';
+ running=on;if(on){drySeconds=0;$('dryTimer').textContent='0.0 s';}
+ $('statusLamp').classList.toggle('on',on);$('statusText').textContent=on?'SISTEMA SOLICITADO':'SISTEMA DETENIDO';
+ $('cycle').textContent=on?'Control activo':'En pausa';
  updateReadings();
 }
 function drawGrass(){
@@ -179,7 +254,7 @@ function drawSprinkler(){
  ctx.strokeStyle='#e7edc9';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(cx,cy-31);ctx.lineTo(tipX,tipY);ctx.stroke();
  ctx.fillStyle='#e7edc9';ctx.beginPath();ctx.moveTo(tipX,tipY);ctx.lineTo(tipX-dx*17-dy*9,tipY-dy*17+dx*9);ctx.lineTo(tipX-dx*17+dy*9,tipY-dy*17-dx*9);ctx.closePath();ctx.fill();
  ctx.fillStyle='#fff1b5';ctx.font='bold 12px ui-monospace,monospace';ctx.fillText('GIRO '+Math.round(((angle%(Math.PI*2)+Math.PI*2)%(Math.PI*2))*180/Math.PI)+'°',cx+76,cy-73);
- if(running){for(let side of [-1,1])for(let j=0;j<4;j++){let start=angle+(side===1?0:Math.PI),spread=(rand(performance.now()*.08+j*41+side*9)-.5)*.5,ang=start+spread;particles.push({x:cx+Math.cos(start)*62,y:cy-31+Math.sin(start)*62,vx:Math.cos(ang)*(1.4+rand(performance.now()+j)*1.6),vy:Math.sin(ang)*1.2-.3,life:32+rand(performance.now()+j*13)*25});}}
+ if(pumpActive){for(let side of [-1,1])for(let j=0;j<4;j++){let start=angle+(side===1?0:Math.PI),spread=(rand(performance.now()*.08+j*41+side*9)-.5)*.5,ang=start+spread;particles.push({x:cx+Math.cos(start)*62,y:cy-31+Math.sin(start)*62,vx:Math.cos(ang)*(1.4+rand(performance.now()+j)*1.6),vy:Math.sin(ang)*1.2-.3,life:32+rand(performance.now()+j*13)*25});}}
 }
 function drawWater(dt){
  particles=particles.filter(p=>p.life>0);particles.forEach(p=>{p.x+=p.vx*dt*60;p.y+=p.vy*dt*60;p.vy+=.018*dt*60;p.life-=dt*60;ctx.globalAlpha=Math.min(.85,p.life/22);ctx.fillStyle='#a9e6f0';ctx.beginPath();ctx.ellipse(p.x,p.y,2.2,3.8,Math.atan2(p.vy,p.vx),0,7);ctx.fill();ctx.globalAlpha=1;});
@@ -187,7 +262,7 @@ function drawWater(dt){
 function frame(t){
  let dt=Math.min(.04,(t-lastTime)/1000||.016);lastTime=t;drawGrass();
  ctx.fillStyle='#5d5a3e';ctx.fillRect(0,0,1200,22);ctx.fillRect(0,698,1200,22);for(let i=0;i<30;i++){ctx.fillStyle=i%2?'#807b58':'#a09a70';ctx.fillRect(i*42+3,4,35,12);ctx.fillRect(i*42+3,704,35,12)}
- if(running){drySeconds=0;angle+=dt*2.25;moisture=Math.min(96,moisture+dt*2.1);health=Math.min(1,health+dt*.20);elapsed+=dt;energyWh+=(Number(part('source').voltage)||0)*((Number(part('pump').current)||0)+(Number(part('controller').current)||0)+(Number(part('relay').current)||0)+(Number(part('led').current)||0))*dt/3600;waterLitres+=dt*(8/60);if(flowers.length<52&&Math.random()<dt*.8)flowers.push({x:50+Math.random()*1100,y:55+Math.random()*620,phase:Math.random()*7,type:Math.floor(Math.random()*3),sway:0});}
+ if(running){drySeconds=0;const m=circuitModel();elapsed+=dt;energyWh+=m.actualPower*dt/3600;if(m.pumpOn){angle+=dt*2.25;moisture=Math.min(96,moisture+dt*2.1);health=Math.min(1,health+dt*.20);waterLitres+=dt*(8/60)*(m.pumpTerminalV/12);if(flowers.length<52&&Math.random()<dt*.8)flowers.push({x:50+Math.random()*1100,y:55+Math.random()*620,phase:Math.random()*7,type:Math.floor(Math.random()*3),sway:0});}}
  else{drySeconds+=dt;moisture=Math.max(0,moisture-dt*.42);if(drySeconds>3)health=Math.max(.12,health-dt*.055);}
  drawFlowers(dt);drawSprinkler();drawWater(dt);
  $('moisture').textContent=Math.round(moisture);$('moistureBar').style.width=moisture+'%';$('dryTimer').textContent=drySeconds.toFixed(1)+' s';updateReadings();
@@ -201,11 +276,11 @@ function renderComponents(){
 function renderProperties(){
  const p=part(selected);if(!p)return;
  $('propertyForm').innerHTML='<div class="selected-name">'+p.name+'</div><div class="selected-type">'+p.type+'</div><label>Modelo / reemplazo</label><select id="typeInput">'+p.options.map(o=>'<option '+(o===p.type?'selected':'')+'>'+o+'</option>').join('')+'</select><label>Tensión nominal (V)</label><input id="voltageInput" type="number" min="0" max="48" step=".1" value="'+p.voltage+'"><label>Corriente nominal (A)</label><input id="currentInput" type="number" min="0" max="10" step=".01" value="'+p.current+'"><div class="hint">'+p.desc+'<br><br>Los parámetros modifican las lecturas y etiquetas del esquema. Valores demostrativos: verifica las hojas de datos antes de construir un circuito real.</div>';
- $('typeInput').addEventListener('change',e=>{p.type=e.target.value;renderComponents();renderProperties();updateReadings()});
+ $('typeInput').addEventListener('change',e=>{applyPreset(p,e.target.value);renderComponents();renderProperties();updateReadings()});
  $('voltageInput').addEventListener('input',e=>{p.voltage=Math.max(0,Number(e.target.value)||0);updateReadings()});
  $('currentInput').addEventListener('input',e=>{p.current=Math.max(0,Number(e.target.value)||0);updateReadings()});
 }
-function showEditor(on){$('editor').classList.toggle('show',on);$('simulation').classList.toggle('hide',on);$('editBtn').classList.toggle('active',on);if(on){renderComponents();renderProperties();document.querySelectorAll('.diagram .node').forEach(n=>n.classList.toggle('selected',n.dataset.node===selected));}}
+function showEditor(on){$('editor').classList.toggle('show',on);$('simulation').classList.toggle('hide',on);$('editBtn').classList.toggle('active',on);if(on){if(!baseline)baseline=snapshotParts();renderComponents();renderProperties();document.querySelectorAll('.diagram .node').forEach(n=>n.classList.toggle('selected',n.dataset.node===selected));updateComparison();}}
 $('startBtn').addEventListener('click',()=>{showEditor(false);setRunning(true)});
 $('stopBtn').addEventListener('click',()=>setRunning(false));
 $('editBtn').addEventListener('click',()=>showEditor(true));
