@@ -107,19 +107,33 @@ const canvas=$('scene'),ctx=canvas.getContext('2d');
 const rand=(n)=>{let x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)};
 function part(id){return parts.find(p=>p.id===id)}
 function updateReadings(){
- $('voltageRead').textContent=Number(part('source').voltage).toFixed(1)+' V';
- $('currentRead').textContent=(running?part('pump').current+part('controller').current+part('relay').current+part('led').current:0).toFixed(2)+' A';
- $('radiusRead').textContent=(part('pump').voltage/3).toFixed(1)+' m';
+ const v=Number(part('source').voltage)||0;
+ const loadCurrent=running?(Number(part('pump').current)||0)+(Number(part('controller').current)||0)+(Number(part('relay').current)||0)+(Number(part('led').current)||0):0;
+ const watts=v*loadCurrent;
+ const delta=(value,base,unit)=>{let d=value-base;return Math.abs(d)<.0001?'Sin cambios':(d>0?'▲ +':'▼ ')+d.toFixed(2)+' '+unit+' vs. inicial';};
+ $('voltageRead').textContent=v.toFixed(1)+' V';$('currentRead').textContent=loadCurrent.toFixed(2)+' A';
+ $('powerRead').textContent=watts.toFixed(2)+' W';$('energyRead').textContent=energyWh.toFixed(3)+' Wh';$('waterRead').textContent=waterLitres.toFixed(2)+' L';
+ $('radiusRead').textContent=(Math.max(0,Number(part('pump').voltage)||0)/3).toFixed(1)+' m';
+ $('voltageDelta').textContent=delta(v,reference.source,'V');$('currentDelta').textContent=running?delta(Number(part('pump').current)||0,reference.pumpCurrent,'A en bomba'):'Bomba apagada';
+ $('powerDelta').textContent=running?watts.toFixed(2)+' W instantáneos':'0 W instantáneos';
+ $('energyDelta').textContent='Acumulado desde que comenzó';$('waterDelta').textContent='Estimación · 8 L/min al valor base';
+ $('radiusDelta').textContent=delta(Number(part('pump').voltage)||0,reference.pump,'V de bomba');
+ ['voltageDelta','currentDelta','radiusDelta'].forEach(id=>$(id).classList.toggle('up',$(''+id).textContent.includes('▲')));
  $('miniController').textContent=part('controller').type;
- $('svgSource').textContent=part('source').voltage+' V / '+part('source').current+' A';
+ $('svgSource').textContent=v+' V / '+part('source').current+' A';
  $('svgController').textContent=part('controller').type.slice(0,13);
- $('svgRelay').textContent=part('relay').voltage+' V';
- $('svgPump').textContent=part('pump').voltage+' V DC';
+ $('svgRelay').textContent=part('relay').voltage+' V · IN';
+ $('svgPump').textContent=part('pump').voltage+' V / '+part('pump').current+' A';
+ $('batteryLabel').textContent=part('source').type.toUpperCase()+' · '+v+' V';
+ $('batteryVisual').classList.toggle('low',v<9);
+ $('relayLabel').textContent=(running?'RELÉ CERRADO':'RELÉ ABIERTO')+' · '+(running?'BOMBA ON':'BOMBA OFF')+' · '+part('relay').type;
+ $('hardwareLed').classList.toggle('on',running);
 }
 function setRunning(on){
+ if(on && !running){drySeconds=0;$('dryTimer').textContent='0.0 s';}
  running=on;$('statusLamp').classList.toggle('on',on);$('statusText').textContent=on?'SISTEMA ACTIVO':'SISTEMA DETENIDO';
  $('pumpState').textContent=on?'En funcionamiento':'Desactivada';$('cycle').textContent=on?'Regando':'En pausa';
- $('circuitStatus').textContent=on?'Circuito energizado · Controlador, relé y bomba en funcionamiento.':'Circuito en reposo. Inicia la simulación para energizarlo.';
+ $('circuitStatus').textContent=on?'Circuito energizado · El relé cierra el contacto y alimenta la bomba.':'Circuito en reposo · Relé abierto; bomba sin consumo.';
  ['flow1','flow2','flow3','wireSupply','wireGround','wireSensor','wireControl','wireLoad','wireLed'].forEach(id=>$(id).classList.toggle('live',on));
  $('svgLed').classList.toggle('on',on);$('editorLamp').classList.toggle('on',on);$('editorPowerText').textContent=on?'Circuito energizado':'Circuito desenergizado';
  updateReadings();
@@ -137,46 +151,46 @@ function drawGrass(){
  for(let i=0;i<115;i++){let x=rand(i+9000)*w,y=rand(i+9500)*h;ctx.fillStyle=i%2?'#a1a17a':'#d1c68a';ctx.globalAlpha=.22;ctx.beginPath();ctx.ellipse(x,y,2+rand(i+9700)*3,1.3,rand(i+9800)*3,0,7);ctx.fill()}ctx.globalAlpha=1;
 }
 function drawFlowers(dt){
- flowers.forEach((f,i)=>{f.sway=Math.sin(performance.now()*.001+f.phase)*1.5;let fade=health;ctx.save();ctx.globalAlpha=fade;ctx.translate(f.x,f.y);ctx.strokeStyle='#6e9d4b';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(0,4);ctx.quadraticCurveTo(f.sway, -5, f.sway*.6,-18);ctx.stroke();ctx.fillStyle='#8bb75d';ctx.beginPath();ctx.ellipse(-5,-8,6,2.5,-.4,0,7);ctx.fill();ctx.beginPath();ctx.ellipse(5,-12,6,2.5,.4,0,7);ctx.fill();let petals=f.type===0?'#e5c77b':f.type===1?'#e4a0aa':'#d7d4a1';for(let p=0;p<6;p++){let a=p*Math.PI/3;ctx.fillStyle=petals;ctx.beginPath();ctx.ellipse(f.sway+Math.cos(a)*5,-20+Math.sin(a)*5,3.2,5,a,0,7);ctx.fill()}ctx.fillStyle='#e9d47d';ctx.beginPath();ctx.arc(f.sway,-20,3.2,0,7);ctx.fill();ctx.restore()});
+ flowers.forEach((f)=>{f.sway=Math.sin(performance.now()*.0017+f.phase)*1.8;let fade=Math.max(.12,health);ctx.save();ctx.translate(Math.round(f.x),Math.round(f.y));ctx.globalAlpha=fade;
+ ctx.fillStyle='#1b3825';ctx.fillRect(-7,2,15,3);ctx.fillStyle=health<.55?'#786044':'#57813e';ctx.fillRect(-1,-17,3,19);ctx.fillRect(-7,-11,7,3);ctx.fillRect(2,-15,7,3);
+ ctx.fillStyle=health<.55?'#8a7549':'#78a84e';ctx.fillRect(-7,-13,5,3);ctx.fillRect(4,-17,5,3);
+ let petal=f.type===0?'#e8c875':f.type===1?'#e6a2ac':'#d8d7a0',x=Math.round(f.sway);
+ ctx.fillStyle=petal;ctx.fillRect(x-3,-25,7,5);ctx.fillRect(x-8,-20,5,7);ctx.fillRect(x+4,-20,5,7);ctx.fillRect(x-3,-15,7,5);
+ ctx.fillStyle='#e8d477';ctx.fillRect(x-2,-21,5,5);
+ if(health<.55){ctx.fillStyle='#a28a50';ctx.fillRect(-8,-7,5,3);ctx.fillRect(3,-9,5,3);}
+ ctx.restore();});
 }
 function drawSprinkler(){
  const cx=600,cy=365;
- // wet ground halo and circular irrigation range
- let halo=ctx.createRadialGradient(cx,cy+8,15,cx,cy+8,275);halo.addColorStop(0,'#8bc8d522');halo.addColorStop(.65,running?'#7cc7d01c':'#7cc7d00a');halo.addColorStop(1,'#7cc7d000');ctx.fillStyle=halo;ctx.beginPath();ctx.ellipse(cx,cy+8,280,185,0,0,7);ctx.fill();
- ctx.save();ctx.setLineDash([5,9]);ctx.strokeStyle='#b4d7aa55';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(cx,cy+8,270,178,0,0,7);ctx.stroke();ctx.restore();
- // cast shadow
- ctx.fillStyle='#142b1c88';ctx.beginPath();ctx.ellipse(cx+9,cy+43,47,20,0,0,7);ctx.fill();
- // fixed brass/steel riser and foot, shaded in isometric perspective
- let foot=ctx.createLinearGradient(cx-30,0,cx+30,0);foot.addColorStop(0,'#35483c');foot.addColorStop(.5,'#a2b19a');foot.addColorStop(1,'#3a5040');
- ctx.fillStyle=foot;ctx.beginPath();ctx.moveTo(cx-31,cy+18);ctx.lineTo(cx-22,cy+37);ctx.lineTo(cx+22,cy+37);ctx.lineTo(cx+31,cy+18);ctx.closePath();ctx.fill();ctx.strokeStyle='#c1cbb3';ctx.lineWidth=2;ctx.stroke();
- ctx.fillStyle='#607866';ctx.fillRect(cx-13,cy-3,26,28);ctx.fillStyle='#a9b9a1';ctx.fillRect(cx-9,cy-18,18,22);ctx.fillStyle='#d0d7c5';ctx.fillRect(cx-6,cy-28,12,13);
- // turret rotates around vertical axis, nozzle direction changes continuously in a smooth 110 degree sweep
- let a=angle,dx=Math.cos(a),dy=Math.sin(a);
- ctx.save();ctx.translate(cx,cy-26);
- ctx.rotate(a);
- // swivel collar
- ctx.fillStyle='#263b30';ctx.fillRect(-14,-8,28,16);ctx.fillStyle='#b8c5ae';ctx.fillRect(-10,-5,20,10);
- // horizontal sprinkler bar and twin nozzle tips
- let metal=ctx.createLinearGradient(0,-8,0,8);metal.addColorStop(0,'#d0d8c6');metal.addColorStop(.5,'#7f9881');metal.addColorStop(1,'#435c4a');
- ctx.fillStyle=metal;ctx.fillRect(-52,-4,104,8);ctx.fillStyle='#d0d7c5';ctx.fillRect(-55,-7,9,14);ctx.fillRect(46,-7,9,14);
- ctx.fillStyle='#253a2e';ctx.fillRect(-58,-4,5,8);ctx.fillRect(53,-4,5,8);
- // central cap
- ctx.fillStyle='#e0e4d6';ctx.beginPath();ctx.arc(0,0,9,0,7);ctx.fill();ctx.fillStyle='#536d59';ctx.beginPath();ctx.arc(0,0,4,0,7);ctx.fill();
+ let halo=ctx.createRadialGradient(cx,cy,12,cx,cy,285);halo.addColorStop(0,running?'#9ddce044':'#9ddce018');halo.addColorStop(1,'#9ddce000');ctx.fillStyle=halo;ctx.beginPath();ctx.ellipse(cx,cy,280,190,0,0,Math.PI*2);ctx.fill();
+ ctx.save();ctx.setLineDash([7,8]);ctx.strokeStyle=running?'#c7e6b477':'#b4d7aa44';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(cx,cy,270,180,0,0,Math.PI*2);ctx.stroke();ctx.restore();
+ ctx.fillStyle='#152d1d99';ctx.fillRect(cx-42,cy+34,88,16);
+ ctx.fillStyle='#344a39';ctx.fillRect(cx-38,cy+7,76,34);ctx.fillStyle='#718b70';ctx.fillRect(cx-34,cy+9,68,5);ctx.fillStyle='#263a2c';ctx.fillRect(cx-31,cy+17,62,19);
+ ctx.fillStyle='#b1bda5';ctx.fillRect(cx-17,cy-25,34,37);ctx.fillStyle='#637c68';ctx.fillRect(cx-12,cy-29,24,10);ctx.fillStyle='#d0d8c6';ctx.fillRect(cx-9,cy-34,18,7);
+ ctx.save();ctx.translate(cx,cy-31);ctx.rotate(angle);
+ ctx.fillStyle='#293e30';ctx.fillRect(-66,-13,132,26);ctx.fillStyle='#9eae9d';ctx.fillRect(-62,-10,124,20);
+ ctx.fillStyle='#d4ddca';ctx.fillRect(-60,-13,14,26);ctx.fillRect(46,-13,14,26);
+ ctx.fillStyle='#263b2e';ctx.fillRect(-68,-8,9,16);ctx.fillRect(59,-8,9,16);
+ ctx.fillStyle='#d4dcca';ctx.fillRect(-7,-16,14,32);ctx.fillStyle='#536d59';ctx.fillRect(-4,-11,8,22);
+ ctx.fillStyle='#e3d9b7';ctx.fillRect(13,-4,24,8);ctx.fillStyle='#314a37';ctx.fillRect(31,-7,9,14);
  ctx.restore();
- // water spray emerges from both ends in the direction of the rotating head, with a visible fan arc
- if(running){for(let side of [-1,1]){for(let j=0;j<2;j++){let start=a+(side===1?0:Math.PI),spread=(rand(performance.now()*.08+j*41+side*9)-.5)*.58;let dist=65+rand(performance.now()*.05+j*23+side*17)*150;let ang=start+spread;particles.push({x:cx+Math.cos(start)*48,y:cy-26+Math.sin(start)*48,vx:Math.cos(ang)*(1.1+rand(performance.now()+j)*1.5),vy:Math.sin(ang)*1.1-.35,life:35+rand(performance.now()+j*13)*30,dist});}}}
+ const dx=Math.cos(angle),dy=Math.sin(angle),tipX=cx+dx*100,tipY=cy-31+dy*100;
+ ctx.strokeStyle='#e7edc9';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(cx,cy-31);ctx.lineTo(tipX,tipY);ctx.stroke();
+ ctx.fillStyle='#e7edc9';ctx.beginPath();ctx.moveTo(tipX,tipY);ctx.lineTo(tipX-dx*17-dy*9,tipY-dy*17+dx*9);ctx.lineTo(tipX-dx*17+dy*9,tipY-dy*17-dx*9);ctx.closePath();ctx.fill();
+ ctx.fillStyle='#fff1b5';ctx.font='bold 12px ui-monospace,monospace';ctx.fillText('GIRO '+Math.round(((angle%(Math.PI*2)+Math.PI*2)%(Math.PI*2))*180/Math.PI)+'°',cx+76,cy-73);
+ if(running){for(let side of [-1,1])for(let j=0;j<4;j++){let start=angle+(side===1?0:Math.PI),spread=(rand(performance.now()*.08+j*41+side*9)-.5)*.5,ang=start+spread;particles.push({x:cx+Math.cos(start)*62,y:cy-31+Math.sin(start)*62,vx:Math.cos(ang)*(1.4+rand(performance.now()+j)*1.6),vy:Math.sin(ang)*1.2-.3,life:32+rand(performance.now()+j*13)*25});}}
 }
 function drawWater(dt){
  particles=particles.filter(p=>p.life>0);particles.forEach(p=>{p.x+=p.vx*dt*60;p.y+=p.vy*dt*60;p.vy+=.018*dt*60;p.life-=dt*60;ctx.globalAlpha=Math.min(.85,p.life/22);ctx.fillStyle='#a9e6f0';ctx.beginPath();ctx.ellipse(p.x,p.y,2.2,3.8,Math.atan2(p.vy,p.vx),0,7);ctx.fill();ctx.globalAlpha=1;});
 }
 function frame(t){
  let dt=Math.min(.04,(t-lastTime)/1000||.016);lastTime=t;drawGrass();
- // soft lawn paths and small stone pavers at garden edge
  ctx.fillStyle='#5d5a3e';ctx.fillRect(0,0,1200,22);ctx.fillRect(0,698,1200,22);for(let i=0;i<30;i++){ctx.fillStyle=i%2?'#807b58':'#a09a70';ctx.fillRect(i*42+3,4,35,12);ctx.fillRect(i*42+3,704,35,12)}
+ if(running){drySeconds=0;angle+=dt*2.25;moisture=Math.min(96,moisture+dt*2.1);health=Math.min(1,health+dt*.20);elapsed+=dt;energyWh+=(Number(part('source').voltage)||0)*((Number(part('pump').current)||0)+(Number(part('controller').current)||0)+(Number(part('relay').current)||0)+(Number(part('led').current)||0))*dt/3600;waterLitres+=dt*(8/60);if(flowers.length<52&&Math.random()<dt*.8)flowers.push({x:50+Math.random()*1100,y:55+Math.random()*620,phase:Math.random()*7,type:Math.floor(Math.random()*3),sway:0});}
+ else{drySeconds+=dt;moisture=Math.max(0,moisture-dt*.42);if(drySeconds>3)health=Math.max(.12,health-dt*.055);}
  drawFlowers(dt);drawSprinkler();drawWater(dt);
- if(running){angle+=dt*1.65;moisture=Math.min(96,moisture+dt*1.25);health=Math.min(1,health+dt*.12);if(flowers.length<44&&Math.random()<dt*.9){flowers.push({x:50+Math.random()*1100,y:55+Math.random()*620,phase:Math.random()*7,type:Math.floor(Math.random()*3),sway:0})}}
- else{moisture=Math.max(8,moisture-dt*.1);health=Math.max(.12,health-dt*.008)}
- $('moisture').textContent=Math.round(moisture);raf=requestAnimationFrame(frame);
+ $('moisture').textContent=Math.round(moisture);$('moistureBar').style.width=moisture+'%';$('dryTimer').textContent=drySeconds.toFixed(1)+' s';updateReadings();
+ raf=requestAnimationFrame(frame);
 }
 function selectComponent(id){selected=id;renderComponents();renderProperties();document.querySelectorAll('.diagram .node').forEach(n=>n.classList.toggle('selected',n.dataset.node===id))}
 function renderComponents(){
