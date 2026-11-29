@@ -151,7 +151,8 @@ async function runCircuitSimulation(){
   }
  }catch(error){
   if(sequence!==solveSequence)return currentSolved;
-  currentSolved={...currentSolved,valid:false,pumpOn:false,relayClosed:false,loadedSourceV:0,sourceV:0,totalCurrent:0,actualPower:0,pumpTerminalV:0,pumpCurrent:0,issue:'ERROR DEL MOTOR SPICE: '+(error.message||String(error)),wiringOk:wires.length===0};
+  const failure={...currentSolved,valid:false,pumpOn:false,relayClosed:false,loadedSourceV:0,sourceV:0,totalCurrent:0,actualPower:0,pumpTerminalV:0,pumpCurrent:0,issue:'ERROR DEL MOTOR SPICE: '+(error.message||String(error)),modelNote:'No se pudieron obtener resultados del solver ngspice.',wiringOk:wires.length===0};
+  currentSolved=failure;comparisonSolved=failure;if(!baselineSolved)baselineSolved=failure;
  }
  updateReadings();
  if(running&&(!currentSolved.wiringOk||/^FALLO|^PROTECCIÓN|^ERROR/.test(currentSolved.issue)))triggerFailureEffects();
@@ -218,6 +219,10 @@ function updateComparison(){
  if(!base||!now){
   $('baseConsumption').textContent='Calculando con ngspice...';$('newConsumption').textContent='Calculando con ngspice...';
   $('comparisonRows').innerHTML='<div class="compare-row"><span>Estado</span><span>—</span><span>—</span><span>Solver en ejecución</span></div>';
+ }else if(base.valid===false||now.valid===false){
+  $('baseConsumption').textContent=base.valid===false?'No disponible':fmt(base.totalCurrent,'A')+' · '+fmt(base.actualPower,'W');
+  $('newConsumption').textContent=now.valid===false?'No disponible':fmt(now.totalCurrent,'A')+' · '+fmt(now.actualPower,'W');
+  $('comparisonRows').innerHTML='<div class="compare-row"><span>Estado</span><span>'+(base.valid===false?'No disponible':'Conexión válida')+'</span><span>'+(now.valid===false?'No disponible':'Conexión válida')+'</span><span>'+(now.issue||'Revisar conexión')+'</span></div>';
  }else{
   $('baseConsumption').textContent=fmt(base.totalCurrent,'A')+' · '+fmt(base.actualPower,'W');
   $('newConsumption').textContent=fmt(now.totalCurrent,'A')+' · '+fmt(now.actualPower,'W');
@@ -227,7 +232,7 @@ function updateComparison(){
  const changed=parts.some((p,i)=>p.type!==baseline[i].type||p.voltage!==baseline[i].voltage||p.current!==baseline[i].current)||wireIds.some(id=>wireConnected[id]!==((baselineWiring||{})[id]!==false));
  $('compareBadge').textContent=changed?'CONFIGURACIÓN MODIFICADA':'CONFIGURACIÓN ORIGINAL';$('compareBadge').classList.toggle('changed',changed);
  $('comparisonPanel').classList.toggle('visible',(changed||running)&&!$('editor').classList.contains('show'));
- $('comparisonNote').textContent=now?(now.modelNote||'Resultados obtenidos mediante ngspice-WASM. La energía de una hora se calcula a partir de la potencia resuelta.'):'La comparación se actualizará al terminar la simulación SPICE.';
+ $('comparisonNote').textContent=now?(now.modelNote||now.issue||'Resultados obtenidos mediante ngspice-WASM. La energía de una hora se calcula a partir de la potencia resuelta.'):'La comparación se actualizará al terminar la simulación SPICE.';
 }
 async function setRunning(on){
  running=on;if(on){drySeconds=0;$('dryTimer').textContent='0.0 s';failureTimer=0;fallingParts=[];}
