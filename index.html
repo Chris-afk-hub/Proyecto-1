@@ -197,7 +197,7 @@ function projectedModel(config){
  parts.forEach((p,i)=>Object.assign(p,old[i]));running=was;return projected;
 }
 function updateComparison(){
- if(!baseline)return;
+ if(!baseline||!$('editor').classList.contains('show'))return;
  const base=projectedModel(baseline),now=projectedModel(snapshotParts());
  const fmt=(n,u)=>n.toFixed(u==='A'?3:u==='W'?2:2)+' '+u;
  $('baseSummary').textContent=baseline.find(x=>x.id==='source').type+' · '+baseline.find(x=>x.id==='pump').type;
