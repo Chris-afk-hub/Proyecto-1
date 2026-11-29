@@ -66,14 +66,14 @@ footer{text-align:center;color:#728271;font-size:10px;padding:22px 0 8px}
 <section class="editor" id="editor">
  <div class="editor-head"><div><div class="eyebrow">DISEÑO / CIRCUITO ELÉCTRICO</div><h2>Editor del sistema</h2></div><button id="backBtn">← Volver al jardín</button></div>
  <div class="editor-layout">
-  <div class="panel component-panel"><div class="panel-title">COMPONENTES INSTALADOS · 6</div><div class="component-list" id="componentList"></div><div class="panel-note">Selecciona cualquier bloque para ver sus datos, cambiar el modelo y ajustar sus valores eléctricos.</div></div>
+  <div class="panel component-panel"><div class="panel-title">COMPONENTES INSTALADOS · 7</div><div class="component-list" id="componentList"></div><div class="panel-note">Selecciona cualquier bloque para ver sus datos, cambiar el modelo y ajustar sus valores eléctricos.</div></div>
   <div class="panel"><div class="diagram-top"><b>ESQUEMA DE CONEXIONES</b><span>Vista funcional · 12 V DC</span></div>
    <div class="diagram-wrap"><svg class="diagram" viewBox="0 0 920 620" role="img" aria-label="Circuito funcional con fuente, regulador, controlador, sensor, relé, bomba y LED">
     <defs><pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M22 0H0V22" fill="none" stroke="#26382a" stroke-width="1"/></pattern></defs><rect width="920" height="620" fill="url(#grid)"/>
     <text x="28" y="32" class="tag">ESQUEMA FUNCIONAL · BUS 12 V Y RAIL REGULADO 5 V</text>
     <path class="wire power" id="wireSupply" d="M145 220 H190 V105 H650 V205 H700"/>
-    <path class="wire ground" id="wireGround" d="M145 290 H170 V535 H850 V310"/>
-    <path class="wire power" id="wireReg" d="M310 230 H365 V100 H445 V145"/>
+    <path class="wire ground" id="wireGround" d="M145 290 H170 V535 H850 V310"/><path class="wire ground" id="wireGndReg" d="M250 295 V535"/><path class="wire ground" id="wireGndCtrl" d="M505 255 V535"/><path class="wire ground" id="wireGndSensor" d="M500 515 V535"/><path class="wire ground" id="wireGndRelay" d="M697 305 V535"/><path class="wire ground" id="wireGndLed" d="M697 515 V535"/>
+    <path class="wire power" id="wireReg" d="M310 230 H365 V100 H770"/><path class="wire power" id="wireRail" d="M365 100 H505 V145 M697 100 V205 M505 100 V420 M697 100 V420"/>
     <path class="wire signal" id="wireSensor" d="M500 420 V370 H505 V245"/>
     <path class="wire signal" id="wireControl" d="M565 205 H620 V255 H650"/>
     <path class="wire switched" id="wireLoad" d="M745 255 H775 V245 H790"/>
@@ -190,11 +190,11 @@ function updateReadings(){
  $('circuitStatus').textContent=m.issue;
  ['flow1','flow2','flow3'].forEach((id,i)=>$(id).classList.toggle('live',running&&(i===0?m.ctrlReady:i===1?m.relayClosed:m.pumpOn)));
  $('flow2').classList.toggle('failed',running&&!m.relayReady);$('flow3').classList.toggle('failed',running&&!m.pumpOn);
- ['wireSupply','wireGround','wireReg'].forEach(id=>$(id).classList.toggle('live',running&&m.ctrlReady));
+ ['wireSupply','wireGround','wireReg','wireRail','wireGndReg','wireGndCtrl','wireGndSensor','wireGndRelay','wireGndLed'].forEach(id=>$(id).classList.toggle('live',running&&m.ctrlReady));
  $('wireSensor').classList.toggle('live',running&&m.sensorReady);$('wireControl').classList.toggle('live',running&&m.relayReady);
  $('wireLoad').classList.toggle('live',m.pumpOn);$('wireLed').classList.toggle('live',running&&m.controlPowered);
  $('svgLed').classList.toggle('on',running&&m.controlPowered);$('editorLamp').classList.toggle('on',m.pumpOn);$('editorPowerText').textContent=m.issue;
- $('node-source').classList.toggle('failed',running&&!m.ctrlReady);$('node-relay').classList.toggle('failed',running&&!m.relayReady);$('node-pump').classList.toggle('failed',running&&!m.pumpOn);
+ $('node-source').classList.toggle('failed',running&&!m.regulatorReady);$('node-regulator').classList.toggle('failed',running&&!m.regulatorReady);$('node-controller').classList.toggle('failed',running&&!m.ctrlReady);$('node-sensor').classList.toggle('failed',running&&!m.sensorReady);$('node-relay').classList.toggle('failed',running&&!m.relayReady);$('node-pump').classList.toggle('failed',running&&!m.pumpOn);
  updateComparison();
  return m;
 }
