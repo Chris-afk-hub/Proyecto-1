@@ -206,7 +206,7 @@ function buildNetlist(config, options = {}) {
     "RMOTOR motor_in motor_l " + motorResistance.toFixed(6),
     "LMOTOR motor_l 0 10m",
     ".tran 0.1m 10m",
-    ".save v(bus) v(rail) v(ctrl) v(pump_in) i(VMAIN) i(VPUMP) i(VCOIL) i(VREGSENSE)",
+    ".save v(src) v(bus) v(rail) v(ctrl) v(pump_in) i(VMAIN) i(VPUMP) i(VCOIL) i(VREGSENSE)",
     ".end",
     ""
   ].join("\n");
@@ -232,6 +232,7 @@ async function simulateCircuitInternal(config, options = {}) {
   const netlist = buildNetlist(config, options);
   const result = await runNetlist(netlist);
   const v = result.values;
+  const sourceVoltage = Math.max(0, readValue(v, "v(src)"));
   const loadedSourceV = Math.max(0, readValue(v, "v(bus)"));
   const railV = Math.max(0, readValue(v, "v(rail)"));
   const controlV = Math.max(0, readValue(v, "v(ctrl)"));
@@ -273,7 +274,7 @@ async function simulateCircuitInternal(config, options = {}) {
   return {
     engine: ENGINE_VERSION, valid: true, points: result.points, pumpOn,
     relayClosed, loadedSourceV, railV, controlV,
-    totalCurrent, pumpCurrent, coilCurrent, regulatorOutputCurrent, actualPower: loadedSourceV * totalCurrent,
+    totalCurrent, pumpCurrent, coilCurrent, regulatorOutputCurrent, sourceVoltage, actualPower: sourceVoltage * totalCurrent,
     pumpTerminalV, sourceCapacity, regulatorReady, ctrlReady, sensorReady,
     relayReady, wiringOk: true, controlPowered: ctrlReady && sensorReady,
     overload, issue, modelNote: "Solver ngspice real. El regulador se representa como fuente ideal regulada con límites de entrada/corriente; la bomba es una carga R-L equivalente calculada desde sus datos nominales. No sustituye el modelo de fabricante ni simula la mecánica/hidráulica."
