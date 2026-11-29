@@ -173,7 +173,7 @@ function circuitModel(){
  return currentSolved;
 }
 function updateReadings(){
- const m=circuitModel(),activePump=running&&activePump,activeRelay=running&&activeRelay;pumpActive=activePump;
+ const m=circuitModel(),activePump=running&&m.pumpOn,activeRelay=running&&m.relayClosed;pumpActive=activePump;
  $('voltageRead').textContent=m.loadedSourceV.toFixed(2)+' V';$('currentRead').textContent=m.totalCurrent.toFixed(3)+' A';
  $('powerRead').textContent=m.actualPower.toFixed(2)+' W';$('energyRead').textContent=energyWh.toFixed(3)+' Wh';$('waterRead').textContent=waterLitres.toFixed(2)+' L';
  $('radiusRead').textContent=(activePump?Math.max(0,4*m.pumpTerminalV/Math.max(1,part('pump').voltage)):0).toFixed(1)+' m';
