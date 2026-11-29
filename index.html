@@ -119,6 +119,8 @@ let baseline=null,pumpActive=false,lastCircuit=null;
 function applyPreset(p,model){p.type=model;const spec=presets[p.id]?.[model];if(spec){p.voltage=spec.voltage;p.current=spec.current;}}
 function snapshotParts(){return parts.map(p=>({id:p.id,type:p.type,voltage:p.voltage,current:p.current}));}
 function restoreBaseline(){return baseline||snapshotParts();}
+let running=false,selected='source',angle=0,particles=[],moisture=62,health=1,flowers=[],lastTime=0,raf=0,drySeconds=0,energyWh=0,waterLitres=0,elapsed=0;
+const reference={source:12,controller:5,relay:5,pump:12,pumpCurrent:.6};
 const canvas=$('scene'),ctx=canvas.getContext('2d');
 const rand=(n)=>{let x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)};
 function part(id){return parts.find(p=>p.id===id)}
