@@ -77,7 +77,7 @@ footer{text-align:center;color:#728271;font-size:10px;padding:22px 0 8px}
     <text x="28" y="32" class="tag">ESQUEMA FUNCIONAL · BUS DC Y RAIL REGULADO 5 V</text>
     <path class="wire power" id="wireSupply" d="M145 220 H190 V105 H650 V205 H700"/>
     <path class="wire ground" id="wireGround" d="M145 290 H170 V535 H850 V310"/><path class="wire ground" id="wireGndReg" d="M250 295 V535"/><path class="wire ground" id="wireGndCtrl" d="M505 255 V535"/><path class="wire ground" id="wireGndSensor" d="M500 515 V535"/><path class="wire ground" id="wireGndRelay" d="M697 305 V535"/>
-    <path class="wire power" id="wireReg" d="M310 230 H365 V100 H770"/><path class="wire power" id="wireRail" d="M365 100 H505 V145 M697 100 V205 M505 100 V420"/>
+    <path class="wire power" id="wireReg" d="M310 230 H365 V100 H770"/><path class="wire power" id="wireRailCtrl" d="M505 100 V145"/><path class="wire power" id="wireRailRelay" d="M697 100 V205"/><path class="wire power" id="wireRailSensor" d="M505 100 V420"/>
     <path class="wire signal" id="wireSensor" d="M500 420 V370 H505 V245"/>
     <path class="wire signal" id="wireControl" d="M565 205 H620 V255 H650"/>
     <path class="wire switched" id="wireLoad" d="M745 255 H775 V245 H790"/>
@@ -123,14 +123,14 @@ function snapshotParts(){return parts.map(p=>({id:p.id,type:p.type,voltage:p.vol
 function restoreBaseline(){return baseline||snapshotParts();}
 let running=false,pumpActive=false,selected='source',angle=0,particles=[],moisture=38,health=1,flowers=[],lastTime=0,raf=0,drySeconds=0,energyWh=0,waterLitres=0,elapsed=0;
 const reference={source:12,controller:5,relay:5,pump:12,pumpCurrent:.6};
-const wireIds=['wireSupply','wireGround','wireGndReg','wireGndCtrl','wireGndSensor','wireGndRelay','wireReg','wireRail','wireSensor','wireControl','wireLoad'];
+const wireIds=['wireSupply','wireGround','wireGndReg','wireGndCtrl','wireGndSensor','wireGndRelay','wireReg','wireRailCtrl','wireRailRelay','wireRailSensor','wireSensor','wireControl','wireLoad'];
 const wireConnected=Object.fromEntries(wireIds.map(id=>[id,true]));
 let failureTimer=0,fallingParts=[];
 const canvas=$('scene'),ctx=canvas.getContext('2d');
 let currentSolved={sourceV:12,capacity:1,regulatorReady:false,ctrlReady:false,sensorReady:false,controlOutput:5,relayReady:false,relayClosed:false,pumpOn:false,pumpTerminalV:0,loadedSourceV:12,totalCurrent:0,actualPower:0,nominalTotal:0,wireDrop:0,overload:0,issue:'Cargando el motor SPICE...',controlPowered:false,railV:0,controlV:0,pumpCurrent:0,wiringOk:true,valid:false,modelNote:''};
 let comparisonSolved=null,baselineSolved=null,baselineWiring=null,solveSequence=0,solveTimer=0,lastSensorDry=null;
 const spiceEnginePromise=import('./spice-engine.js').then(m=>m.simulateCircuit).catch(error=>{console.error(error);return null;});
-function disconnectedWireNames(state=wireConnected){return wireIds.filter(id=>!state[id]).map(id=>({wireSupply:'alimentación principal',wireGround:'retorno de la fuente',wireGndReg:'masa del regulador',wireGndCtrl:'masa del controlador',wireGndSensor:'masa del sensor',wireGndRelay:'masa del relé',wireReg:'salida del regulador',wireRail:'alimentación del controlador/sensor',wireSensor:'señal del sensor',wireControl:'señal de control',wireLoad:'salida hacia la bomba'}[id]||id));}
+function disconnectedWireNames(state=wireConnected){return wireIds.filter(id=>!state[id]).map(id=>({wireSupply:'alimentación principal',wireGround:'retorno de la fuente',wireGndReg:'masa del regulador',wireGndCtrl:'masa del controlador',wireGndSensor:'masa del sensor',wireGndRelay:'masa del relé',wireReg:'salida del regulador',wireRailCtrl:'alimentación del controlador',wireRailRelay:'alimentación del relé',wireRailSensor:'alimentación del sensor',wireSensor:'señal del sensor',wireControl:'señal de control',wireLoad:'salida hacia la bomba'}[id]||id));}
 function toCircuitState(r){
  return {...r,sourceV:r.loadedSourceV,capacity:r.sourceCapacity,nominalTotal:r.totalCurrent,wireDrop:Math.max(0,(Number(part('source').voltage)||0)-r.loadedSourceV),controlOutput:r.controlV||0,valid:r.valid!==false};
 }
@@ -203,7 +203,7 @@ function updateReadings(){
  $('circuitStatus').textContent=m.issue;
  ['flow1','flow2','flow3'].forEach((id,i)=>$(id).classList.toggle('live',running&&(i===0?m.ctrlReady:i===1?activeRelay:activePump)));
  $('flow2').classList.toggle('failed',running&&!m.relayReady);$('flow3').classList.toggle('failed',running&&moisture<65&&!activePump);
- ['wireSupply','wireGround','wireReg','wireRail','wireGndReg','wireGndCtrl','wireGndSensor','wireGndRelay'].forEach(id=>$(id).classList.toggle('live',running&&m.ctrlReady));
+ ['wireSupply','wireGround','wireReg','wireRailCtrl','wireRailRelay','wireRailSensor','wireGndReg','wireGndCtrl','wireGndSensor','wireGndRelay'].forEach(id=>$(id).classList.toggle('live',running&&m.ctrlReady));
  $('wireSensor').classList.toggle('live',running&&m.sensorReady);$('wireControl').classList.toggle('live',running&&activeRelay);
  $('wireLoad').classList.toggle('live',activePump);
  $('editorLamp').classList.toggle('on',activePump);$('editorPowerText').textContent=m.issue;
@@ -283,8 +283,8 @@ $('stopBtn').addEventListener('click',()=>setRunning(false));
 $('editBtn').addEventListener('click',()=>showEditor(true));
 $('backBtn').addEventListener('click',()=>showEditor(false));
 document.querySelectorAll('.diagram .node').forEach(n=>n.addEventListener('click',()=>selectComponent(n.dataset.node)));
-const wireEnds={wireSupply:[[145,220],[700,205]],wireGround:[[145,290],[850,310]],wireGndReg:[[250,295],[250,535]],wireGndCtrl:[[505,255],[505,535]],wireGndSensor:[[500,515],[500,535]],wireGndRelay:[[697,305],[697,535]],wireReg:[[310,230],[770,100]],wireRail:[[365,100],[505,420]],wireSensor:[[500,420],[505,245]],wireControl:[[565,205],[650,255]],wireLoad:[[745,255],[790,245]]};
-const terminalPoints=[[145,220],[145,290],[190,220],[250,295],[310,230],[365,100],[505,145],[565,205],[500,420],[500,515],[505,245],[505,255],[505,535],[650,205],[650,255],[697,305],[697,535],[700,205],[745,255],[770,100],[790,245],[850,310],[250,535]];
+const wireEnds={wireSupply:[[145,220],[700,205]],wireGround:[[145,290],[850,310]],wireGndReg:[[250,295],[250,535]],wireGndCtrl:[[505,255],[505,535]],wireGndSensor:[[500,515],[500,535]],wireGndRelay:[[697,305],[697,535]],wireReg:[[310,230],[770,100]],wireRailCtrl:[[505,100],[505,145]],wireRailRelay:[[697,100],[697,205]],wireRailSensor:[[505,100],[505,420]],wireSensor:[[500,420],[505,245]],wireControl:[[565,205],[650,255]],wireLoad:[[745,255],[790,245]]};
+const terminalPoints=[[145,220],[145,290],[190,220],[250,295],[310,230],[365,100],[505,145],[565,205],[500,420],[500,515],[505,245],[505,255],[505,535],[650,205],[650,255],[697,305],[697,535],[697,100],[700,205],[745,255],[770,100],[790,245],[850,310],[250,535]];
 const svg=document.querySelector('.diagram'),handleLayer=$('wireHandles');let activeWireDrag=null;
 function routeWire(id){const [a,b]=wireEnds[id],el=$(id),mx=Math.round((a[0]+b[0])/2);el.setAttribute('d',`M ${a[0]} ${a[1]} H ${mx} V ${b[1]} H ${b[0]}`);}
 function svgCoords(ev){const p=svg.createSVGPoint();p.x=ev.clientX;p.y=ev.clientY;const q=p.matrixTransform(svg.getScreenCTM().inverse());return[q.x,q.y];}
