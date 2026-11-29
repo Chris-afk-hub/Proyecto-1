@@ -193,15 +193,15 @@ function updateReadings(){
  $('batteryVisual').classList.toggle('low',m.overload>0||m.loadedSourceV<9);
  $('relayLabel').textContent=(m.relayClosed?'RELÉ CERRADO':'RELÉ ABIERTO')+' · '+(m.pumpOn?'CARGA ACTIVA':'BOMBA OFF');
  $('hardwareLed').classList.toggle('on',m.pumpOn);
- $('pumpState').textContent=m.pumpOn?'En funcionamiento':(running?'Sin alimentación':'Desactivada');
+ $('pumpState').textContent=m.pumpOn?'En funcionamiento':(running&&moisture>=65?'En pausa · humedad suficiente':running?'Sin alimentación':'Desactivada');
  $('circuitStatus').textContent=m.issue;
  ['flow1','flow2','flow3'].forEach((id,i)=>$(id).classList.toggle('live',running&&(i===0?m.ctrlReady:i===1?m.relayClosed:m.pumpOn)));
- $('flow2').classList.toggle('failed',running&&!m.relayReady);$('flow3').classList.toggle('failed',running&&!m.pumpOn);
+ $('flow2').classList.toggle('failed',running&&!m.relayReady);$('flow3').classList.toggle('failed',running&&moisture<65&&!m.pumpOn);
  ['wireSupply','wireGround','wireReg','wireRail','wireGndReg','wireGndCtrl','wireGndSensor','wireGndRelay'].forEach(id=>$(id).classList.toggle('live',running&&m.ctrlReady));
- $('wireSensor').classList.toggle('live',running&&m.sensorReady);$('wireControl').classList.toggle('live',running&&m.relayReady);
+ $('wireSensor').classList.toggle('live',running&&m.sensorReady);$('wireControl').classList.toggle('live',running&&m.relayClosed);
  $('wireLoad').classList.toggle('live',m.pumpOn);
  $('editorLamp').classList.toggle('on',m.pumpOn);$('editorPowerText').textContent=m.issue;
- $('node-source').classList.toggle('failed',running&&!m.regulatorReady);$('node-regulator').classList.toggle('failed',running&&!m.regulatorReady);$('node-controller').classList.toggle('failed',running&&!m.ctrlReady);$('node-sensor').classList.toggle('failed',running&&!m.sensorReady);$('node-relay').classList.toggle('failed',running&&!m.relayReady);$('node-pump').classList.toggle('failed',running&&!m.pumpOn);
+ $('node-source').classList.toggle('failed',running&&!m.regulatorReady);$('node-regulator').classList.toggle('failed',running&&!m.regulatorReady);$('node-controller').classList.toggle('failed',running&&!m.ctrlReady);$('node-sensor').classList.toggle('failed',running&&!m.sensorReady);$('node-relay').classList.toggle('failed',running&&!m.relayReady);$('node-pump').classList.toggle('failed',running&&moisture<65&&!m.pumpOn);
  updateComparison();
  return m;
 }
@@ -222,7 +222,7 @@ function updateComparison(){
  }else{
   $('baseConsumption').textContent=fmt(base.totalCurrent,'A')+' · '+fmt(base.actualPower,'W');
   $('newConsumption').textContent=fmt(now.totalCurrent,'A')+' · '+fmt(now.actualPower,'W');
-  const baseDisconnected=Object.values(baselineWiring||{}).filter(v=>!v).length,nowDisconnected=disconnectedWireNames().length;const rows=[['Tensión en carga',base.loadedSourceV,now.loadedSourceV,'V'],['Corriente de la fuente',base.totalCurrent,now.totalCurrent,'A'],['Potencia de entrada',base.actualPower,now.actualPower,'W'],['Energía en 1 hora',base.actualPower,now.actualPower,'Wh'],['Corriente de la bomba',base.pumpCurrent,now.pumpCurrent,'A'],['Cables interrumpidos',baseDisconnected,nowDisconnected,'cables'],['Bomba / relé',base.pumpOn&&base.relayClosed?1:0,now.pumpOn&&now.relayClosed?1:0,'estado']];
+  const baseDisconnected=Object.values(baselineWiring||{}).filter(v=>!v).length,nowDisconnected=disconnectedWireNames().length;const rows=[['Tensión en carga',base.loadedSourceV,now.loadedSourceV,'V'],['Tensión regulada',base.railV,now.railV,'V'],['Corriente de la fuente',base.totalCurrent,now.totalCurrent,'A'],['Potencia de entrada',base.actualPower,now.actualPower,'W'],['Energía en 1 hora',base.actualPower,now.actualPower,'Wh'],['Corriente de la bomba',base.pumpCurrent,now.pumpCurrent,'A'],['Cables interrumpidos',baseDisconnected,nowDisconnected,'cables'],['Bomba / relé',base.pumpOn&&base.relayClosed?1:0,now.pumpOn&&now.relayClosed?1:0,'estado']];
   $('comparisonRows').innerHTML=rows.map(([label,a,b,u])=>{const diff=b-a,format=u==='estado'?(v=>v?'ACTIVO':'INACTIVO'):u==='cables'?(v=>String(v)+' cables'):(v=>fmt(v,u));return '<div class="compare-row"><span>'+label+'</span><span>'+format(a)+'</span><span>'+format(b)+'</span><span class="'+(diff>0?'positive':diff<0?'negative':'')+'">'+(u==='estado'?(a===b?'Sin cambio':b?'Ahora activo':'Ahora inactivo'):u==='cables'?(diff===0?'Sin cambio':(diff>0?'+':'')+diff+' cables'):(diff>=0?'+':'')+diff.toFixed(u==='A'?3:2)+' '+u)+'</span></div>'}).join('');
  }
  const changed=parts.some((p,i)=>p.type!==baseline[i].type||p.voltage!==baseline[i].voltage||p.current!==baseline[i].current)||wireIds.some(id=>wireConnected[id]!==((baselineWiring||{})[id]!==false));
