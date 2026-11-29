@@ -28,7 +28,7 @@ main{width:min(1500px,100%);margin:auto;padding:24px clamp(12px,2.5vw,32px) 16px
 @media(max-width:650px){.hardware-readout{left:9px;bottom:9px;padding:7px 9px}.hud{max-width:calc(100% - 18px)}.hudcard{min-width:75px}.metric em{font-size:8px}}
 
 
-.comparison-panel{margin-top:14px}.comparison-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.comparison-sub{font-size:11px;color:#93a28f;margin-top:-7px}.compare-badge{font-size:9px;letter-spacing:1px;border:1px solid #4c6548;color:#a9d67b;padding:6px 9px;border-radius:20px}.compare-badge.changed{border-color:#9b7645;color:#e7c184}.compare-grid{display:grid;grid-template-columns:1fr 32px 1fr;gap:10px;align-items:center;margin:12px 0}.compare-card{padding:12px;background:#111b15;border:1px solid #304333;border-radius:8px}.compare-card.current{border-color:#668b4f}.compare-card small,.compare-card b,.compare-card span{display:block}.compare-card small{font-size:9px;letter-spacing:1px;color:#9cac96}.compare-card b{font-size:13px;margin:5px 0}.compare-card span{font-size:11px;color:#bdd69f}.compare-arrow{text-align:center;color:#9dbb7c;font-size:20px}.compare-table{border:1px solid #304333;border-radius:8px;overflow:hidden}.compare-row{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;gap:8px;padding:9px 11px;border-bottom:1px solid #2c3d30;font-size:10px}.compare-row:last-child{border-bottom:0}.compare-row.header{background:#111b15;color:#91a48d;font-size:9px;letter-spacing:.7px}.compare-row span:not(:first-child){font-variant-numeric:tabular-nums}.compare-row .positive{color:#e4a17e}.compare-row .negative{color:#a9d67b}.comparison-note{font-size:10px;color:#839482;margin-top:10px}.component-state{font-size:10px;border-radius:6px;padding:7px 9px;background:#111b15;border:1px solid #354b39;margin-top:10px;color:#c5d5bb}.component-state.warn{border-color:#805c3f;color:#e7b78e}.property-panel .spec-line{font-size:10px;color:#a5b59e;margin-top:8px}.flow-node.failed{border-color:#985c4c;background:#34221e}.flow-node.live{border-color:#8eae68;box-shadow:0 0 10px #a6e76d22}
+.comparison-panel{margin-top:14px;display:none}.comparison-panel.visible{display:block}.comparison-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.comparison-sub{font-size:11px;color:#93a28f;margin-top:-7px}.compare-badge{font-size:9px;letter-spacing:1px;border:1px solid #4c6548;color:#a9d67b;padding:6px 9px;border-radius:20px}.compare-badge.changed{border-color:#9b7645;color:#e7c184}.compare-grid{display:grid;grid-template-columns:1fr 32px 1fr;gap:10px;align-items:center;margin:12px 0}.compare-card{padding:12px;background:#111b15;border:1px solid #304333;border-radius:8px}.compare-card.current{border-color:#668b4f}.compare-card small,.compare-card b,.compare-card span{display:block}.compare-card small{font-size:9px;letter-spacing:1px;color:#9cac96}.compare-card b{font-size:13px;margin:5px 0}.compare-card span{font-size:11px;color:#bdd69f}.compare-arrow{text-align:center;color:#9dbb7c;font-size:20px}.compare-table{border:1px solid #304333;border-radius:8px;overflow:hidden}.compare-row{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;gap:8px;padding:9px 11px;border-bottom:1px solid #2c3d30;font-size:10px}.compare-row:last-child{border-bottom:0}.compare-row.header{background:#111b15;color:#91a48d;font-size:9px;letter-spacing:.7px}.compare-row span:not(:first-child){font-variant-numeric:tabular-nums}.compare-row .positive{color:#e4a17e}.compare-row .negative{color:#a9d67b}.comparison-note{font-size:10px;color:#839482;margin-top:10px}.component-state{font-size:10px;border-radius:6px;padding:7px 9px;background:#111b15;border:1px solid #354b39;margin-top:10px;color:#c5d5bb}.component-state.warn{border-color:#805c3f;color:#e7b78e}.property-panel .spec-line{font-size:10px;color:#a5b59e;margin-top:8px}.flow-node.failed{border-color:#985c4c;background:#34221e}.flow-node.live{border-color:#8eae68;box-shadow:0 0 10px #a6e76d22}
 @media(max-width:650px){.compare-grid{grid-template-columns:1fr}.compare-arrow{transform:rotate(90deg)}.compare-row{grid-template-columns:1.1fr 1fr 1fr 1fr;gap:4px;padding:8px 6px;font-size:9px}.compare-row.header{font-size:8px}}
 
 footer{text-align:center;color:#728271;font-size:10px;padding:22px 0 8px}
@@ -62,11 +62,11 @@ footer{text-align:center;color:#728271;font-size:10px;padding:22px 0 8px}
    <div class="flow-node"><b>FUENTE</b><small id="flowSourceVoltage">12 V DC</small></div><div class="flow-wire" id="flow1"></div><div class="flow-node"><b>CONTROLADOR</b><small id="miniController">NE555</small></div><div class="flow-wire" id="flow2"></div><div class="flow-node"><b>RELÉ</b><small>Salida</small></div><div class="flow-wire" id="flow3"></div><div class="flow-node"><b>BOMBA</b><small>Motor DC</small></div>
   </div><div class="microcopy" id="circuitStatus">Circuito en reposo. Inicia la simulación para energizarlo.</div></div>
  </div>
+ <div class="panel comparison-panel" id="comparisonPanel"><div class="comparison-head"><div><div class="panel-title">ANÁLISIS DEL CAMBIO DE COMPONENTES</div><div class="comparison-sub">Comparación del circuito original con la configuración actual</div></div><span class="compare-badge" id="compareBadge">SIN CAMBIOS</span></div><div class="compare-grid"><div class="compare-card"><small>CONFIGURACIÓN ORIGINAL</small><b id="baseSummary">12 V · bomba 12 V</b><span id="baseConsumption">0.68 A · 8.16 W</span></div><div class="compare-arrow">→</div><div class="compare-card current"><small>CONFIGURACIÓN ACTUAL</small><b id="newSummary">12 V · bomba 12 V</b><span id="newConsumption">0.68 A · 8.16 W</span></div></div><div class="compare-table"><div class="compare-row header"><span>PARÁMETRO</span><span>ORIGINAL</span><span>ACTUAL</span><span>DIFERENCIA</span></div><div id="comparisonRows"></div></div><div class="comparison-note" id="comparisonNote">Los valores representan el consumo calculado en régimen de funcionamiento durante una hora.</div></div>
+
 </section>
 <section class="editor" id="editor">
  <div class="editor-head"><div><div class="eyebrow">DISEÑO / CIRCUITO ELÉCTRICO</div><h2>Editor del sistema</h2></div><button id="backBtn">← Volver al jardín</button></div>
- <div class="panel comparison-panel" id="comparisonPanel"><div class="comparison-head"><div><div class="panel-title">ANÁLISIS DEL CAMBIO DE COMPONENTES</div><div class="comparison-sub">Comparación del circuito original con la configuración actual</div></div><span class="compare-badge" id="compareBadge">SIN CAMBIOS</span></div><div class="compare-grid"><div class="compare-card"><small>CONFIGURACIÓN ORIGINAL</small><b id="baseSummary">12 V · bomba 12 V</b><span id="baseConsumption">0.68 A · 8.16 W</span></div><div class="compare-arrow">→</div><div class="compare-card current"><small>CONFIGURACIÓN ACTUAL</small><b id="newSummary">12 V · bomba 12 V</b><span id="newConsumption">0.68 A · 8.16 W</span></div></div><div class="compare-table"><div class="compare-row header"><span>PARÁMETRO</span><span>ORIGINAL</span><span>ACTUAL</span><span>DIFERENCIA</span></div><div id="comparisonRows"></div></div><div class="comparison-note" id="comparisonNote">Los valores representan el consumo calculado en régimen de funcionamiento durante una hora.</div></div>
-
  <div class="editor-layout">
   <div class="panel component-panel"><div class="panel-title">COMPONENTES INSTALADOS · 7</div><div class="component-list" id="componentList"></div><div class="panel-note">Selecciona cualquier bloque para ver sus datos, cambiar el modelo y ajustar sus valores eléctricos.</div></div>
   <div class="panel"><div class="diagram-top"><b>ESQUEMA DE CONEXIONES</b><span id="diagramVoltageLabel">Vista funcional · 12 V DC</span></div>
@@ -81,7 +81,7 @@ footer{text-align:center;color:#728271;font-size:10px;padding:22px 0 8px}
     <path class="wire switched" id="wireLoad" d="M745 255 H775 V245 H790"/>
     <path class="wire signal" id="wireLed" d="M565 220 H600 V455 H650"/>
     <circle class="junction" cx="190" cy="220" r="5"/><circle class="junction" cx="650" cy="205" r="5"/><circle class="junction" cx="170" cy="535" r="5"/>
-    <g class="node" data-node="source" id="node-source"><rect x="35" y="190" width="110" height="125"/><text class="symbol" x="90" y="225" text-anchor="middle">+ −</text><text class="name" x="90" y="252" text-anchor="middle">FUENTE DC</text><text class="detail" x="90" y="274" text-anchor="middle" id="svgSource">12 V / 1 A</text><text class="detail" x="90" y="296" text-anchor="middle">SALIDA</text></g>
+    <g class="node" data-node="source" id="node-source"><rect x="35" y="190" width="110" height="125"/><text class="symbol" x="90" y="225" text-anchor="middle">+ −</text><text class="name" x="90" y="252" text-anchor="middle">FUENTE DC</text><text class="detail" x="90" y="274" text-anchor="middle" id="svgSource">12.0 V / 1.00 A máx.</text><text class="detail" x="90" y="296" text-anchor="middle">SALIDA</text></g>
     <g class="node" data-node="regulator" id="node-regulator"><rect x="190" y="185" width="120" height="110"/><text class="symbol" x="250" y="215" text-anchor="middle">DC-DC</text><text class="name" x="250" y="243" text-anchor="middle">REGULADOR</text><text class="detail" x="250" y="266" text-anchor="middle" id="svgRegulator">5 V / 1 A</text></g>
     <g class="node" data-node="controller" id="node-controller"><rect x="445" y="145" width="120" height="110"/><text class="symbol" x="505" y="178" text-anchor="middle">IC</text><text class="name" x="505" y="205" text-anchor="middle" id="svgController">NE555</text><text class="detail" x="505" y="228" text-anchor="middle">VCC · OUT</text></g>
     <g class="node" data-node="sensor" id="node-sensor"><rect x="435" y="420" width="130" height="95"/><text class="symbol" x="500" y="452" text-anchor="middle">S</text><text class="name" x="500" y="478" text-anchor="middle">SENSOR</text><text class="detail" x="500" y="497" text-anchor="middle">VCC · SIG · GND</text></g>
@@ -181,14 +181,14 @@ function updateReadings(){
  $('radiusDelta').textContent=m.pumpOn?'Según tensión en bornes de bomba':'Sin alcance: bomba apagada';
  $('miniController').textContent=part('controller').type;
  if($('svgRegulator'))$('svgRegulator').textContent=part('regulator').type.includes('Bypass')?'DIRECTO · '+part('regulator').voltage+' V':part('regulator').voltage+' V / '+part('regulator').current+' A';
- $('svgBusLabel').textContent='+'+m.sourceV.toFixed(1)+' V';
+ $('svgBusLabel').textContent='+'+Number(part('source').voltage).toFixed(1)+' V';
  $('svgRegRailLabel').textContent='+'+part('regulator').voltage+' V '+(part('regulator').type.includes('Bypass')?'DIRECTOS':'REGULADOS');
- $('diagramVoltageLabel').textContent='Vista funcional · '+m.sourceV.toFixed(1)+' V DC';
- $('flowSourceVoltage').textContent=m.sourceV.toFixed(1)+' V DC';
- $('svgSource').textContent=m.loadedSourceV.toFixed(1)+' V / '+m.capacity+' A máx.';
+ $('diagramVoltageLabel').textContent='Vista funcional · '+Number(part('source').voltage).toFixed(1)+' V DC';
+ $('flowSourceVoltage').textContent=Number(part('source').voltage).toFixed(1)+' V DC';
+ $('svgSource').textContent=Number(part('source').voltage).toFixed(1)+' V / '+m.capacity.toFixed(2)+' A máx.';
  $('svgController').textContent=part('controller').type.slice(0,13);
  $('svgRelay').textContent=m.relayClosed?'CERRADO':'ABIERTO';
- $('svgPump').textContent=m.pumpOn?m.pumpTerminalV.toFixed(1)+' V / '+m.totalCurrent.toFixed(2)+' A':'SIN ALIMENTAR';
+ $('svgPump').textContent=(m.pumpOn?m.pumpTerminalV.toFixed(1):Number(part('pump').voltage).toFixed(1))+' V / '+Number(part('pump').current).toFixed(2)+' A'+(m.pumpOn?' · ACTIVA':' · APAGADA');
  $('batteryLabel').textContent=part('source').type.toUpperCase()+' · '+m.loadedSourceV.toFixed(1)+' V';
  $('batteryVisual').classList.toggle('low',m.overload>0||m.loadedSourceV<9);
  $('relayLabel').textContent=(m.relayClosed?'RELÉ CERRADO':'RELÉ ABIERTO')+' · '+(m.pumpOn?'CARGA ACTIVA':'BOMBA OFF');
@@ -211,7 +211,7 @@ function projectedModel(config){
  parts.forEach((p,i)=>Object.assign(p,old[i]));running=was;return projected;
 }
 function updateComparison(){
- if(!baseline||!$('editor').classList.contains('show'))return;
+ if(!baseline)return;
  const base=projectedModel(baseline),now=projectedModel(snapshotParts());
  const fmt=(n,u)=>n.toFixed(u==='A'?3:u==='W'?2:2)+' '+u;
  $('baseSummary').textContent=baseline.find(x=>x.id==='source').type+' · '+baseline.find(x=>x.id==='pump').type;
@@ -221,7 +221,7 @@ function updateComparison(){
  const rows=[['Tensión en carga',base.voltage,now.voltage,'V'],['Corriente total',base.current,now.current,'A'],['Potencia activa',base.power,now.power,'W'],['Energía en 1 hora',base.power,now.power,'Wh'],['Bomba / relé',base.pumpOn&&base.relayOn?1:0,now.pumpOn&&now.relayOn?1:0,'estado']];
  $('comparisonRows').innerHTML=rows.map(([label,a,b,u])=>{let diff=b-a,format=u==='estado'?(v=>v?'ACTIVO':'INACTIVO'):(v=>v.toFixed(u==='A'?3:2)+' '+u);return '<div class="compare-row"><span>'+label+'</span><span>'+format(a)+'</span><span>'+format(b)+'</span><span class="'+(diff>0?'positive':diff<0?'negative':'')+'">'+(u==='estado'?(a===b?'Sin cambio':b?'Ahora activo':'Ahora inactivo'):(diff>=0?'+':'')+diff.toFixed(u==='A'?3:2)+' '+u)+'</span></div>'}).join('');
  const changed=parts.some((p,i)=>p.type!==baseline[i].type||p.voltage!==baseline[i].voltage||p.current!==baseline[i].current);
- $('compareBadge').textContent=changed?'CONFIGURACIÓN MODIFICADA':'SIN CAMBIOS';$('compareBadge').classList.toggle('changed',changed);
+ $('compareBadge').textContent=changed?'CONFIGURACIÓN MODIFICADA':'SIN CAMBIOS';$('compareBadge').classList.toggle('changed',changed);$('comparisonPanel').classList.toggle('visible',changed&&!$('editor').classList.contains('show'));
  $('comparisonNote').textContent='Proyección con el sistema solicitado en marcha. Energía estimada durante 1 hora = potencia × 1 h. '+(now.pumpOn?'La bomba puede funcionar con esta configuración.':'La bomba no arranca: revisa compatibilidad de fuente, controlador, relé y carga.');
 }
 function setRunning(on){
@@ -292,11 +292,11 @@ function renderComponents(){
 function renderProperties(){
  const p=part(selected);if(!p)return;
  $('propertyForm').innerHTML='<div class="selected-name">'+p.name+'</div><div class="selected-type">'+p.type+'</div><label>Modelo / reemplazo</label><select id="typeInput">'+p.options.map(o=>'<option '+(o===p.type?'selected':'')+'>'+o+'</option>').join('')+'</select><label>Tensión nominal (V)</label><input id="voltageInput" type="number" min="0" max="48" step=".1" value="'+p.voltage+'"><label>Corriente nominal (A)</label><input id="currentInput" type="number" min="0" max="10" step=".01" value="'+p.current+'"><div class="hint">'+p.desc+'<br><br>Los parámetros modifican las lecturas y etiquetas del esquema. Valores demostrativos: verifica las hojas de datos antes de construir un circuito real.</div>';
- $('typeInput').addEventListener('change',e=>{applyPreset(p,e.target.value);renderComponents();renderProperties();updateReadings()});
- $('voltageInput').addEventListener('input',e=>{p.voltage=Math.max(0,Number(e.target.value)||0);updateReadings()});
- $('currentInput').addEventListener('input',e=>{p.current=Math.max(0,Number(e.target.value)||0);updateReadings()});
+ $('typeInput').addEventListener('change',e=>{applyPreset(p,e.target.value);renderComponents();renderProperties();updateReadings();updateComparison()});
+ $('voltageInput').addEventListener('input',e=>{p.voltage=Math.max(0,Number(e.target.value)||0);updateReadings();updateComparison()});
+ $('currentInput').addEventListener('input',e=>{p.current=Math.max(0,Number(e.target.value)||0);updateReadings();updateComparison()});
 }
-function showEditor(on){$('editor').classList.toggle('show',on);$('simulation').classList.toggle('hide',on);$('editBtn').classList.toggle('active',on);if(on){if(!baseline)baseline=snapshotParts();renderComponents();renderProperties();document.querySelectorAll('.diagram .node').forEach(n=>n.classList.toggle('selected',n.dataset.node===selected));updateComparison();}}
+function showEditor(on){$('editor').classList.toggle('show',on);$('simulation').classList.toggle('hide',on);$('editBtn').classList.toggle('active',on);if(on){if(!baseline)baseline=snapshotParts();$('comparisonPanel').classList.remove('visible');renderComponents();renderProperties();document.querySelectorAll('.diagram .node').forEach(n=>n.classList.toggle('selected',n.dataset.node===selected));updateComparison();}}
 $('startBtn').addEventListener('click',()=>{showEditor(false);setRunning(true)});
 $('stopBtn').addEventListener('click',()=>setRunning(false));
 $('editBtn').addEventListener('click',()=>showEditor(true));
