@@ -116,7 +116,7 @@ sensor:{'Sensor capacitivo':{voltage:5,current:.01},'Sensor resistivo':{voltage:
 relay:{'Relé 5 V · 1 canal':{voltage:5,current:.04},'Relé 12 V · 1 canal':{voltage:12,current:.04},'MOSFET de potencia':{voltage:5,current:.005}},
 pump:{'Bomba DC 12 V':{voltage:12,current:.6},'Microbomba DC 6 V':{voltage:6,current:.35},'Electroválvula 12 V':{voltage:12,current:.3}}
 };
-let baseline=null,lastCircuit=null;
+let baseline=null;
 function applyPreset(p,model){p.type=model;const spec=presets[p.id]?.[model];if(spec){p.voltage=spec.voltage;p.current=spec.current;}}
 function snapshotParts(){return parts.map(p=>({id:p.id,type:p.type,voltage:p.voltage,current:p.current}));}
 function restoreBaseline(){return baseline||snapshotParts();}
@@ -174,10 +174,13 @@ function updateReadings(){
  $('voltageRead').textContent=m.loadedSourceV.toFixed(2)+' V';$('currentRead').textContent=m.totalCurrent.toFixed(3)+' A';
  $('powerRead').textContent=m.actualPower.toFixed(2)+' W';$('energyRead').textContent=energyWh.toFixed(3)+' Wh';$('waterRead').textContent=waterLitres.toFixed(2)+' L';
  $('radiusRead').textContent=(m.pumpOn?Math.max(0,4*m.pumpTerminalV/Math.max(1,part('pump').voltage)):0).toFixed(1)+' m';
- $('voltageDelta').textContent=(m.loadedSourceV-12>=0?'+':'')+(m.loadedSourceV-12).toFixed(2)+' V vs. base';
- $('currentDelta').textContent=(m.totalCurrent-(.02+.01+.07+.015+.6)>=0?'+':'')+(m.totalCurrent-(.02+.01+.07+.015+.6)).toFixed(3)+' A vs. base';
- $('powerDelta').textContent=m.actualPower.toFixed(2)+' W instantáneos';$('energyDelta').textContent='Acumulado durante esta sesión';
- $('waterDelta').textContent=m.pumpOn?'Caudal estimado: '+(8*m.pumpTerminalV/12).toFixed(1)+' L/min':'Sin caudal: bomba detenida';
+ if(baselineSolved){
+  const dv=m.loadedSourceV-baselineSolved.loadedSourceV,di=m.totalCurrent-baselineSolved.totalCurrent;
+  $('voltageDelta').textContent=(dv>=0?'+':'')+dv.toFixed(2)+' V vs. inicial';
+  $('currentDelta').textContent=(di>=0?'+':'')+di.toFixed(3)+' A vs. inicial';
+ }else{$('voltageDelta').textContent='Comparando con conexión inicial';$('currentDelta').textContent='Comparando con conexión inicial';}
+ $('powerDelta').textContent=m.actualPower.toFixed(2)+' W de entrada';$('energyDelta').textContent='Acumulado durante esta sesión';
+ $('waterDelta').textContent=m.pumpOn?'Caudal de referencia: '+(8*m.pumpTerminalV/12).toFixed(1)+' L/min':'Sin caudal: bomba detenida';
  $('radiusDelta').textContent=m.pumpOn?'Según tensión en bornes de bomba':'Sin alcance: bomba apagada';
  $('miniController').textContent=part('controller').type;
  if($('svgRegulator'))$('svgRegulator').textContent=part('regulator').type.includes('Bypass')?'DIRECTO · '+part('regulator').voltage+' V':part('regulator').voltage+' V / '+part('regulator').current+' A';
@@ -204,11 +207,6 @@ function updateReadings(){
  $('node-source').classList.toggle('failed',running&&!m.regulatorReady);$('node-regulator').classList.toggle('failed',running&&!m.regulatorReady);$('node-controller').classList.toggle('failed',running&&!m.ctrlReady);$('node-sensor').classList.toggle('failed',running&&!m.sensorReady);$('node-relay').classList.toggle('failed',running&&!m.relayReady);$('node-pump').classList.toggle('failed',running&&moisture<65&&!m.pumpOn);
  updateComparison();
  return m;
-}
-function projectedModel(config){
- const old=parts.map(p=>({...p}));config.forEach(x=>{const p=part(x.id);Object.assign(p,x)});
- const was=running;running=true;const result=circuitModel();const projected={current:result.totalCurrent,power:result.actualPower,voltage:result.loadedSourceV,pumpOn:result.pumpOn,relayOn:result.relayClosed};
- parts.forEach((p,i)=>Object.assign(p,old[i]));running=was;return projected;
 }
 function updateComparison(){
  if(!baseline)return;
