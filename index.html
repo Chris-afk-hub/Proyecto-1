@@ -36,18 +36,36 @@ footer{text-align:center;color:#728271;font-size:10px;padding:22px 0 8px}
 @media(max-width:1050px){.editor-layout{grid-template-columns:220px minmax(0,1fr)}.property-panel{grid-column:1/-1;position:static}.info-grid{grid-template-columns:1fr}}
 @media(max-width:650px){header{height:auto;padding:12px;align-items:flex-start;flex-direction:column}.actions{width:100%}.actions button{flex:1;padding:9px 7px;font-size:12px}main{padding:17px 10px}.heading{font-size:15px}.scene{height:440px;min-height:340px;max-height:60vh}.hud{top:9px;left:9px;gap:5px}.hudcard{min-width:80px;padding:6px 8px}.hudcard small{font-size:8px}.hudcard strong{font-size:12px}.legend{top:auto;bottom:10px;right:10px}.metrics{gap:5px}.metric{padding:8px}.metric strong{font-size:15px}.editor-layout{grid-template-columns:1fr}.component-panel,.property-panel{position:static}.component-list{display:grid;grid-template-columns:1fr 1fr}.diagram-wrap{padding:8px}.editor-head{align-items:flex-start}.editor-head h2{font-size:14px}}
  .wire{cursor:crosshair;pointer-events:stroke}.wire.disconnected{stroke:#ef7166!important;stroke-dasharray:5 7!important;opacity:.95;filter:drop-shadow(0 0 3px #e85b51)}.wire-handle{fill:#f1d28a;stroke:#10140f;stroke-width:3;cursor:grab;touch-action:none;pointer-events:all;user-select:none}.wire-handle:active{cursor:grabbing}.terminal-target{fill:#7cc0e4;stroke:#10140f;stroke-width:2;opacity:.85;pointer-events:none}.diagram{touch-action:none;user-select:none}#wireHandles{pointer-events:none}.wire-instructions{font-size:10px;color:#8b9378;margin-top:8px}.diagram .wire{stroke-width:4}.diagram .node rect{rx:2}.diagram .node .name,.diagram .node .detail,.diagram .node .symbol{font-family:'Pixelify Sans',ui-monospace,monospace}
+
+/* Acabado isométrico híbrido: escenario más amplio, paneles de taller y lectura clara. */
+.stage{background:#172219;border:2px solid #53664a;box-shadow:0 14px 34px #0008,inset 0 0 0 1px #a9c08b18}
+.scene{min-height:390px;max-height:74vh;image-rendering:pixelated;background:#263b27}
+.panel{background:linear-gradient(145deg,#202b22,#171f19);border:1px solid #506248;box-shadow:0 8px 22px #0005}
+.info-grid{grid-template-columns:1.2fr 1fr;gap:16px}
+.metrics{grid-template-columns:repeat(4,minmax(0,1fr))}
+.metric{background:linear-gradient(145deg,#17251b,#111a14);border-color:#3d563d;min-height:86px}
+.metric strong{font-size:18px}
+.tariff-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px;padding:10px 12px;background:#111a14;border:1px solid #354a37;border-radius:7px}
+.tariff-row label{font-size:10px;color:#bdcbb5}.tariff-row input{width:110px;padding:7px 9px;border:1px solid #536c4c;border-radius:5px;background:#1c2b20;color:#e8eddf;font:inherit}.tariff-row span{font-size:9px;color:#8fa18d}
+.editor-layout{grid-template-columns:250px minmax(0,1fr) 285px;gap:15px}
+.diagram-wrap{background-color:#101a13;background-image:linear-gradient(#344a352e 1px,transparent 1px),linear-gradient(90deg,#344a352e 1px,transparent 1px);background-size:22px 22px;border:1px solid #53684c;box-shadow:inset 0 0 30px #0007}
+.diagram{min-width:700px}.diagram .node rect{fill:#25382a;stroke:#91ad79}.diagram .wire.live{filter:drop-shadow(0 0 7px #b5ed79)}
+.component{background:#17241b;border-color:#3d563e}.component.selected{background:#2a402d;border-color:#b1d783}
+button{border-radius:5px;box-shadow:inset 0 1px #ffffff12}
+@media(max-width:1050px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.info-grid{grid-template-columns:1fr}}
+@media(max-width:650px){.scene{min-height:340px;height:440px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.editor-layout{grid-template-columns:1fr}.tariff-row{align-items:flex-start}.tariff-row span{width:100%}}
 </style>
 </head>
 <body>
 <header>
  <div class="brand"><div class="brandmark">✳</div><div><strong>RIEGOLAB</strong><small>LABORATORIO DE ELECTRÓNICA · 01</small></div></div>
- <nav class="actions" aria-label="Controles"><button class="primary" id="startBtn">▶ Empezar</button><button class="stop" id="stopBtn">■ Detener</button><button id="editBtn">⌘ Editar circuito</button></nav>
+ <nav class="actions" aria-label="Controles"><button class="primary" id="startBtn">▶ Empezar</button><button class="stop" id="stopBtn">■ Detener</button><button id="editBtn">⌘ Editar</button></nav>
 </header>
 <main>
 <section class="simulation" id="simulation">
  <div class="bar"><div><div class="eyebrow">PROYECTO / AUTOMATIZACIÓN</div><div class="heading">Sistema de riego por aspersión</div></div><div class="status"><i class="lamp" id="statusLamp"></i><span id="statusText">EN ESPERA</span></div></div>
  <div class="stage">
-  <canvas class="scene" id="scene" width="1200" height="720" aria-label="Jardín visto desde arriba con aspersor"></canvas>
+  <canvas class="scene" id="scene" width="1200" height="720" aria-label="Jardín isométrico con aspersor de impacto"></canvas>
   <div class="hud"><div class="hudcard"><small>ESTADO DE BOMBA</small><strong id="pumpState">Desactivada</strong></div><div class="hudcard"><small>HUMEDAD DEL SUELO</small><strong><span id="moisture">62</span>%</strong><div class="meter"><i id="moistureBar"></i></div></div><div class="hudcard"><small>CICLO DE RIEGO</small><strong id="cycle">En pausa</strong></div><div class="hudcard"><small>TIEMPO SIN RIEGO</small><strong id="dryTimer">0.0 s</strong></div></div><div class="hardware-readout"><span class="hardware-battery" id="batteryVisual">▰</span><span><b id="batteryLabel">FUENTE 12 V</b><small id="relayLabel">RELÉ ABIERTO · BOMBA OFF</small></span><span class="hardware-led" id="pumpStatusIndicator"></span></div>
   <div class="legend"><i></i> Agua en movimiento &nbsp; · &nbsp; Vegetación dinámica</div>
  </div>
@@ -59,7 +77,9 @@ footer{text-align:center;color:#728271;font-size:10px;padding:22px 0 8px}
    <div class="metric"><small>ENERGÍA ACUMULADA</small><strong id="energyRead">0.000 Wh</strong><em id="energyDelta">Desde el inicio</em></div>
    <div class="metric"><small>AGUA ESTIMADA</small><strong id="waterRead">0.0 L</strong><em id="waterDelta">Caudal simulado</em></div>
    <div class="metric"><small>RADIO DE RIEGO</small><strong id="radiusRead">4.0 m</strong><em id="radiusDelta">Según bomba</em></div>
-  </div><div class="microcopy">Consumo calculado en la simulación: P = V × I y energía = P × tiempo. Agua y radio son estimaciones didácticas, no mediciones físicas.</div></div>
+   <div class="metric"><small>CAUDAL DE AGUA</small><strong id="flowRead">0.0 L/min</strong><em id="flowDelta">Bomba detenida</em></div>
+   <div class="metric"><small>COSTO ESTIMADO</small><strong id="costRead">ARS 0,00</strong><em id="costDelta">Según tarifa ingresada</em></div>
+  </div><div class="microcopy">Consumo calculado: P = V × I y energía = P × tiempo. Agua y radio son estimaciones didácticas, no mediciones físicas.</div><div class="tariff-row"><label for="tariffInput">Tarifa eléctrica de referencia (ARS/kWh)</label><input id="tariffInput" type="number" min="0" step="1" value="150"><span>Podés cambiarla por el valor de tu factura.</span></div></div>
   <div class="panel"><div class="panel-title">RECORRIDO DE ENERGÍA Y CONTROL</div><div class="flow">
    <div class="flow-node"><b>FUENTE</b><small id="flowSourceVoltage">12 V DC</small></div><div class="flow-wire" id="flow1"></div><div class="flow-node"><b>CONTROLADOR</b><small id="miniController">NE555</small></div><div class="flow-wire" id="flow2"></div><div class="flow-node"><b>RELÉ</b><small>Salida</small></div><div class="flow-wire" id="flow3"></div><div class="flow-node"><b>BOMBA</b><small>Motor DC</small></div>
   </div><div class="microcopy" id="circuitStatus">Circuito en reposo. Inicia la simulación para energizarlo.</div></div>
@@ -121,7 +141,7 @@ let baseline=null;
 function applyPreset(p,model){p.type=model;const spec=presets[p.id]?.[model];if(spec){p.voltage=spec.voltage;p.current=spec.current;}}
 function snapshotParts(){return parts.map(p=>({id:p.id,type:p.type,voltage:p.voltage,current:p.current}));}
 function restoreBaseline(){return baseline||snapshotParts();}
-let running=false,pumpActive=false,selected='source',angle=0,particles=[],moisture=38,health=1,flowers=[],lastTime=0,raf=0,drySeconds=0,energyWh=0,waterLitres=0,elapsed=0;
+let running=false,pumpActive=false,selected='source',angle=0,particles=[],moisture=62,health=1,flowers=[],lastTime=0,raf=0,drySeconds=0,energyWh=0,waterLitres=0,elapsed=0,tariffARS=150;
 const reference={source:12,controller:5,relay:5,pump:12,pumpCurrent:.6};
 const wireIds=['wireSupply','wireGround','wireGndReg','wireGndCtrl','wireGndSensor','wireGndRelay','wireReg','wireRailCtrl','wireRailRelay','wireRailSensor','wireSensor','wireControl','wireLoad'];
 const wireConnected=Object.fromEntries(wireIds.map(id=>[id,true]));
@@ -177,13 +197,17 @@ function updateReadings(){
  $('voltageRead').textContent=m.loadedSourceV.toFixed(2)+' V';$('currentRead').textContent=m.totalCurrent.toFixed(3)+' A';
  $('powerRead').textContent=m.actualPower.toFixed(2)+' W';$('energyRead').textContent=energyWh.toFixed(3)+' Wh';$('waterRead').textContent=waterLitres.toFixed(2)+' L';
  $('radiusRead').textContent=(activePump?Math.max(0,4*m.pumpTerminalV/Math.max(1,part('pump').voltage)):0).toFixed(1)+' m';
+ const flow=activePump?8*Math.max(0,m.pumpTerminalV)/12:0;
+ $('flowRead').textContent=flow.toFixed(1)+' L/min';$('flowDelta').textContent=activePump?'Caudal didáctico estimado':'Bomba detenida';
+ $('costRead').textContent='ARS '+(energyWh/1000*tariffARS).toLocaleString('es-AR',{minimumFractionDigits:2,maximumFractionDigits:2});
+ $('costDelta').textContent=tariffARS.toLocaleString('es-AR')+' ARS/kWh · estimación';
  if(baselineSolved){
   const dv=m.loadedSourceV-baselineSolved.loadedSourceV,di=m.totalCurrent-baselineSolved.totalCurrent;
   $('voltageDelta').textContent=(dv>=0?'+':'')+dv.toFixed(2)+' V vs. inicial';
   $('currentDelta').textContent=(di>=0?'+':'')+di.toFixed(3)+' A vs. inicial';
  }else{$('voltageDelta').textContent='Comparando con conexión inicial';$('currentDelta').textContent='Comparando con conexión inicial';}
  $('powerDelta').textContent=m.actualPower.toFixed(2)+' W de entrada';$('energyDelta').textContent='Acumulado durante esta sesión';
- $('waterDelta').textContent=activePump?'Caudal de referencia: '+(8*m.pumpTerminalV/12).toFixed(1)+' L/min':'Sin caudal: bomba detenida';
+ $('waterDelta').textContent=activePump?'Caudal de referencia: '+flow.toFixed(1)+' L/min':'Sin caudal: bomba detenida';
  $('radiusDelta').textContent=activePump?'Según tensión en bornes de bomba':'Sin alcance: bomba apagada';
  $('miniController').textContent=part('controller').type;
  if($('svgRegulator'))$('svgRegulator').textContent=part('regulator').type.includes('Bypass')?'DIRECTO · '+part('regulator').voltage+' V':part('regulator').voltage+' V / '+part('regulator').current+' A';
@@ -241,7 +265,22 @@ async function setRunning(on){
  updateReadings();await runCircuitSimulation();if(running&&(!currentSolved.wiringOk||/^FALLO|^PROTECCIÓN|^ERROR/.test(currentSolved.issue)))triggerFailureEffects();
 }
 function isoPoint(x,y,z=0){return{x:600+(x-y)*24,y:265+(x+y)*12-z};}
-function drawGrass(){ctx.fillStyle='#0c0f0b';ctx.fillRect(0,0,1200,720);const cols=18,rows=14;for(let sum=0;sum<cols+rows-1;sum++)for(let i=0;i<cols;i++){const j=sum-i;if(j<0||j>=rows)continue;const p=isoPoint(i,j),n=rand(i*31+j*17);ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x+24,p.y+12);ctx.lineTo(p.x,p.y+24);ctx.lineTo(p.x-24,p.y+12);ctx.closePath();ctx.fillStyle=n>.72?'#647447':n>.35?'#53663b':'#465936';ctx.fill();ctx.strokeStyle='#35472d';ctx.stroke();if(n>.42){ctx.fillStyle='#7b8d4c';ctx.fillRect(p.x-7,p.y+8,2,2);ctx.fillRect(p.x+8,p.y+12,2,2);}}for(let k=1;k<=5;k++){ctx.beginPath();const a=isoPoint(0,14,k*3),b=isoPoint(18,14,k*3),c=isoPoint(18,0,k*3),d=isoPoint(0,0,k*3);ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.lineTo(c.x,c.y);ctx.lineTo(d.x,d.y);ctx.closePath();ctx.strokeStyle='#60492b';ctx.stroke();}}
+function drawGrass(){
+ ctx.fillStyle='#101810';ctx.fillRect(0,0,1200,720);
+ const cols=18,rows=14;
+ for(let sum=0;sum<cols+rows-1;sum++)for(let i=0;i<cols;i++){
+  const j=sum-i;if(j<0||j>=rows)continue;const p=isoPoint(i,j),n=rand(i*31+j*17);
+  ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x+24,p.y+12);ctx.lineTo(p.x,p.y+24);ctx.lineTo(p.x-24,p.y+12);ctx.closePath();
+  ctx.fillStyle=n>.84?'#68764a':n>.58?'#536b3e':n>.28?'#49623a':'#405735';ctx.fill();ctx.strokeStyle='#354a30';ctx.lineWidth=1;ctx.stroke();
+  if(n>.35){ctx.fillStyle=n>.75?'#91a65b':'#718b4c';ctx.fillRect(p.x-8,p.y+8,2,3);ctx.fillRect(p.x+7,p.y+12,2,2);ctx.fillRect(p.x-2,p.y+15,2,2);}
+ }
+ // Sendero de tierra pixelado en el borde posterior del jardín.
+ for(let i=0;i<18;i++){const p=isoPoint(i,12.7);ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x+23,p.y+11);ctx.lineTo(p.x,p.y+22);ctx.lineTo(p.x-23,p.y+11);ctx.closePath();ctx.fillStyle=i%3===0?'#6d5638':'#796044';ctx.fill();ctx.strokeStyle='#4e422e';ctx.stroke();if(i%2===0){ctx.fillStyle='#9b8054';ctx.fillRect(p.x-5,p.y+8,4,2);}}
+ // Pequeñas piedras y matas para dar escala al escenario isométrico.
+ for(let i=0;i<22;i++){const x=rand(i+801)*17,y=rand(i+901)*12,p=isoPoint(x,y);if(Math.hypot(x-8.5,y-6.5)<2.1)continue;ctx.fillStyle=i%3?'#64704a':'#77745a';ctx.fillRect(Math.round(p.x),Math.round(p.y+8),5,3);ctx.fillStyle='#85905b';ctx.fillRect(Math.round(p.x+1),Math.round(p.y+7),2,1);}
+ // Cerco bajo de madera en el fondo, con postes separados.
+ ctx.strokeStyle='#59462e';ctx.lineWidth=5;ctx.beginPath();const a=isoPoint(0,0),b=isoPoint(18,0);ctx.moveTo(a.x,a.y-8);ctx.lineTo(b.x,b.y-8);ctx.stroke();for(let i=0;i<=18;i+=2){const p=isoPoint(i,0);ctx.fillStyle='#806342';ctx.fillRect(Math.round(p.x-3),Math.round(p.y-20),6,18);ctx.fillStyle='#a18458';ctx.fillRect(Math.round(p.x-3),Math.round(p.y-20),6,3);}
+}
 function drawFlowers(dt){flowers.forEach(f=>{f.sway=Math.sin(angle+f.phase)*1.5;const p=isoPoint(f.x,f.y),x=Math.round(p.x),y=Math.round(p.y);ctx.save();ctx.globalAlpha=Math.max(.18,health);ctx.fillStyle='#263b24';ctx.fillRect(x-5,y+2,11,3);ctx.fillStyle=health<.55?'#786044':'#57813e';ctx.fillRect(x-1,y-17,3,19);ctx.fillRect(x-7,y-11,7,3);ctx.fillRect(x+2,y-15,7,3);ctx.fillStyle=health<.55?'#8a7549':'#78a84e';ctx.fillRect(x-7,y-13,5,3);ctx.fillRect(x+4,y-17,5,3);const petal=f.type===0?'#e8c875':f.type===1?'#e6a2ac':'#d8d7a0',sx=Math.round(f.sway);ctx.fillStyle=petal;ctx.fillRect(x+sx-3,y-25,7,5);ctx.fillRect(x+sx-8,y-20,5,7);ctx.fillRect(x+sx+4,y-20,5,7);ctx.fillRect(x+sx-3,y-15,7,5);ctx.fillStyle='#e8d477';ctx.fillRect(x+sx-2,y-21,5,5);ctx.restore();});}
 function drawSprinkler(){const base=isoPoint(8.5,6.5),cx=base.x,cy=base.y;ctx.fillStyle='#0008';ctx.beginPath();ctx.ellipse(cx+4,cy+9,34,13,-.12,0,Math.PI*2);ctx.fill();ctx.fillStyle='#4c4f48';ctx.beginPath();ctx.moveTo(cx-25,cy-3);ctx.lineTo(cx,cy-15);ctx.lineTo(cx+25,cy-3);ctx.lineTo(cx,cy+10);ctx.closePath();ctx.fill();ctx.fillStyle='#777e72';ctx.beginPath();ctx.moveTo(cx-25,cy-3);ctx.lineTo(cx,cy+10);ctx.lineTo(cx,cy+21);ctx.lineTo(cx-25,cy+8);ctx.closePath();ctx.fill();ctx.fillStyle='#303b32';ctx.beginPath();ctx.moveTo(cx,cy+10);ctx.lineTo(cx+25,cy-3);ctx.lineTo(cx+25,cy+8);ctx.lineTo(cx,cy+21);ctx.closePath();ctx.fill();ctx.fillStyle='#c99b3f';ctx.fillRect(cx-4,cy-45,8,37);ctx.fillStyle='#e1bd68';ctx.fillRect(cx-3,cy-48,6,6);ctx.save();ctx.translate(cx,cy-45);ctx.rotate(angle);ctx.strokeStyle='#8c6528';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(-65,0);ctx.lineTo(65,0);ctx.stroke();ctx.strokeStyle='#c99b3f';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-65,-2);ctx.lineTo(65,-2);ctx.stroke();ctx.fillStyle='#e0bd62';ctx.fillRect(-68,-5,9,9);ctx.fillRect(59,-5,9,9);ctx.fillStyle='#a2a8a9';ctx.fillRect(-12,-7,24,14);ctx.fillStyle='#e9cd7a';ctx.fillRect(-4,-9,8,18);ctx.restore();ctx.save();ctx.setLineDash([6,8]);ctx.strokeStyle=pumpActive?'#7cc0e477':'#7cc0e422';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(cx,cy+5,250,125,-.05,0,Math.PI*2);ctx.stroke();ctx.restore();if(pumpActive)for(let side of [-1,1])for(let j=0;j<4;j++){const a=angle+(side===1?0:Math.PI)+(rand(performance.now()*.08+j*41+side*9)-.5)*.36;particles.push({x:cx+Math.cos(a)*65,y:cy-45+Math.sin(a)*28,vx:Math.cos(a)*(1.4+rand(performance.now()+j)*1.5),vy:Math.sin(a)*.8-.8,life:30+rand(performance.now()+j*13)*25});}ctx.fillStyle='#e9edcf';ctx.font='12px "Pixelify Sans",monospace';ctx.fillText('ASPERSOR DE IMPACTO',cx+45,cy-68);}
 function drawFailureEffects(dt){
@@ -258,10 +297,10 @@ function drawWater(dt){
  particles=particles.filter(p=>p.life>0);particles.forEach(p=>{p.x+=p.vx*dt*60;p.y+=p.vy*dt*60;p.vy+=.018*dt*60;p.life-=dt*60;ctx.globalAlpha=Math.min(.85,p.life/22);ctx.fillStyle='#a9e6f0';ctx.beginPath();ctx.ellipse(p.x,p.y,2.2,3.8,Math.atan2(p.vy,p.vx),0,7);ctx.fill();ctx.globalAlpha=1;});
 }
 function frame(t){
- const dt=running?Math.min(.04,(t-lastTime)/1000||.016):0;lastTime=t;
+ const dt=Math.min(.04,(t-lastTime)/1000||.016);lastTime=t;
  ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#0c0f0b';ctx.fillRect(0,0,canvas.width,canvas.height);
  const focus=isoPoint(8.5,6.5),zoom=1.24;ctx.setTransform(zoom,0,0,zoom,600-focus.x*zoom,360-focus.y*zoom);drawGrass();
- if(running){const dryNow=moisture<65;if(lastSensorDry!==dryNow){lastSensorDry=dryNow;scheduleCircuitSimulation();}const m=circuitModel();elapsed+=dt;energyWh+=m.actualPower*dt/3600;if(m.pumpOn){drySeconds=0;angle+=dt*2.25;moisture=Math.min(96,moisture+dt*2.1);health=Math.min(1,health+dt*.20);waterLitres+=dt*(8/60)*(m.pumpTerminalV/12);if(flowers.length<52&&Math.random()<dt*.8)flowers.push({x:Math.random()*17,y:Math.random()*13,phase:Math.random()*7,type:Math.floor(Math.random()*3),sway:0});}else{drySeconds+=dt;moisture=Math.max(0,moisture-dt*.42);if(drySeconds>3)health=Math.max(.12,health-dt*.055);}}
+ if(running){const dryNow=moisture<65;if(lastSensorDry!==dryNow){lastSensorDry=dryNow;scheduleCircuitSimulation();}const m=circuitModel();elapsed+=dt;energyWh+=m.actualPower*dt/3600;if(m.pumpOn){drySeconds=0;angle+=dt*2.25;moisture=Math.min(96,moisture+dt*2.1);health=Math.min(1,health+dt*.20);waterLitres+=dt*(8/60)*(m.pumpTerminalV/12);if(flowers.length<52&&Math.random()<dt*.8)flowers.push({x:Math.random()*17,y:Math.random()*13,phase:Math.random()*7,type:Math.floor(Math.random()*3),sway:0});}else{drySeconds+=dt;moisture=Math.max(0,moisture-dt*.42);if(drySeconds>3)health=Math.max(.12,health-dt*.055);}}else{drySeconds+=dt;moisture=Math.max(0,moisture-dt*.42);if(drySeconds>3)health=Math.max(.12,health-dt*.055);}
  drawFlowers(dt);drawSprinkler();drawFailureEffects(dt);drawWater(dt);ctx.setTransform(1,0,0,1,0,0);
  $('moisture').textContent=Math.round(moisture);$('moistureBar').style.width=moisture+'%';$('dryTimer').textContent=drySeconds.toFixed(1)+' s';updateReadings();raf=requestAnimationFrame(frame);
 }
@@ -297,6 +336,7 @@ svg.addEventListener('pointerup',ev=>{if(!activeWireDrag)return;const p=svgCoord
 svg.addEventListener('pointercancel',()=>{activeWireDrag=null;});
 wireIds.forEach(id=>{const el=$(id);if(!el)return;el.addEventListener('click',e=>{if(activeWireDrag)return;e.stopPropagation();wireConnected[id]=!wireConnected[id];refreshWire(id);scheduleCircuitSimulation();updateReadings();updateComparison();});});
 paintWireHandles();
+$('tariffInput').addEventListener('input',e=>{tariffARS=Math.max(0,Number(e.target.value)||0);updateReadings();});
 for(let i=0;i<34;i++)flowers.push({x:rand(i+120)*17,y:rand(i+560)*13,phase:rand(i+900)*7,type:i%3,sway:0});
 if(!baseline){baseline=snapshotParts();baselineWiring=Object.fromEntries(wireIds.map(id=>[id,wireConnected[id]]));}
 wireIds.forEach(refreshWire);updateReadings();runCircuitSimulation();raf=requestAnimationFrame(frame);
