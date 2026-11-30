@@ -141,7 +141,7 @@ let baseline=null;
 function applyPreset(p,model){p.type=model;const spec=presets[p.id]?.[model];if(spec){p.voltage=spec.voltage;p.current=spec.current;}}
 function snapshotParts(){return parts.map(p=>({id:p.id,type:p.type,voltage:p.voltage,current:p.current}));}
 function restoreBaseline(){return baseline||snapshotParts();}
-let running=false,pumpActive=false,selected='source',angle=0,particles=[],moisture=62,health=1,flowers=[],lastTime=0,raf=0,drySeconds=0,energyWh=0,waterLitres=0,elapsed=0,tariffARS=150;
+let running=false,hasRun=false,pumpActive=false,selected='source',angle=0,particles=[],moisture=62,health=1,flowers=[],lastTime=0,raf=0,drySeconds=0,energyWh=0,waterLitres=0,elapsed=0,tariffARS=150;
 const reference={source:12,controller:5,relay:5,pump:12,pumpCurrent:.6};
 const wireIds=['wireSupply','wireGround','wireGndReg','wireGndCtrl','wireGndSensor','wireGndRelay','wireReg','wireRailCtrl','wireRailRelay','wireRailSensor','wireSensor','wireControl','wireLoad'];
 const wireConnected=Object.fromEntries(wireIds.map(id=>[id,true]));
@@ -260,7 +260,7 @@ function updateComparison(){
  $('comparisonNote').textContent=now?(now.modelNote||now.issue||'Resultados obtenidos mediante ngspice-WASM. La energía de una hora se calcula a partir de la potencia resuelta.'):'La comparación se actualizará al terminar la simulación SPICE.';
 }
 async function setRunning(on){
- running=!!on;if(running){drySeconds=0;$('dryTimer').textContent='0.0 s';failureTimer=0;fallingParts=[];}
+ running=!!on;if(running){hasRun=true;drySeconds=0;$('dryTimer').textContent='0.0 s';failureTimer=0;fallingParts=[];}
  $('statusLamp').classList.toggle('on',running);$('statusText').textContent=running?'SISTEMA EN MARCHA':'SISTEMA DETENIDO';$('cycle').textContent=running?'Control activo':'En pausa';if(!running)pumpActive=false;
  updateReadings();await runCircuitSimulation();if(running&&(!currentSolved.wiringOk||/^FALLO|^PROTECCIÓN|^ERROR/.test(currentSolved.issue)))triggerFailureEffects();
 }
@@ -300,7 +300,7 @@ function frame(t){
  const dt=Math.min(.04,(t-lastTime)/1000||.016);lastTime=t;
  ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#0c0f0b';ctx.fillRect(0,0,canvas.width,canvas.height);
  const focus=isoPoint(8.5,6.5),zoom=1.24;ctx.setTransform(zoom,0,0,zoom,600-focus.x*zoom,360-focus.y*zoom);drawGrass();
- if(running){const dryNow=moisture<65;if(lastSensorDry!==dryNow){lastSensorDry=dryNow;scheduleCircuitSimulation();}const m=circuitModel();elapsed+=dt;energyWh+=m.actualPower*dt/3600;if(m.pumpOn){drySeconds=0;angle+=dt*2.25;moisture=Math.min(96,moisture+dt*2.1);health=Math.min(1,health+dt*.20);waterLitres+=dt*(8/60)*(m.pumpTerminalV/12);if(flowers.length<52&&Math.random()<dt*.8)flowers.push({x:Math.random()*17,y:Math.random()*13,phase:Math.random()*7,type:Math.floor(Math.random()*3),sway:0});}else{drySeconds+=dt;moisture=Math.max(0,moisture-dt*.42);if(drySeconds>3)health=Math.max(.12,health-dt*.055);}}else{drySeconds+=dt;moisture=Math.max(0,moisture-dt*.42);if(drySeconds>3)health=Math.max(.12,health-dt*.055);}
+ if(running){const dryNow=moisture<65;if(lastSensorDry!==dryNow){lastSensorDry=dryNow;scheduleCircuitSimulation();}const m=circuitModel();elapsed+=dt;energyWh+=m.actualPower*dt/3600;if(m.pumpOn){drySeconds=0;angle+=dt*2.25;moisture=Math.min(96,moisture+dt*2.1);health=Math.min(1,health+dt*.20);waterLitres+=dt*(8/60)*(m.pumpTerminalV/12);if(flowers.length<52&&Math.random()<dt*.8)flowers.push({x:Math.random()*17,y:Math.random()*13,phase:Math.random()*7,type:Math.floor(Math.random()*3),sway:0});}else{drySeconds+=dt;moisture=Math.max(0,moisture-dt*.42);if(drySeconds>3)health=Math.max(.12,health-dt*.055);}}else if(hasRun){drySeconds+=dt;moisture=Math.max(0,moisture-dt*.42);if(drySeconds>3)health=Math.max(.12,health-dt*.055);}
  drawFlowers(dt);drawSprinkler();drawFailureEffects(dt);drawWater(dt);ctx.setTransform(1,0,0,1,0,0);
  $('moisture').textContent=Math.round(moisture);$('moistureBar').style.width=moisture+'%';$('dryTimer').textContent=drySeconds.toFixed(1)+' s';updateReadings();raf=requestAnimationFrame(frame);
 }
